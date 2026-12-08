@@ -1,0 +1,102 @@
+# BTteaLFI
+# Copyright (C) 2024-2025 BTtea
+#
+# This file is licensed under GPLv2. See LICENSE.txt for details.
+
+from argparse import ArgumentParser, SUPPRESS
+from lib.logger import ANSIColors
+
+
+def show_logo(version, url):
+    print()
+    print(f'     /{ANSIColors.INFO} ┳┓┏┳┓     ┓ ┏┓┳{ANSIColors.RESET}  v{version}')
+    print(f'    / {ANSIColors.INFO} ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃{ANSIColors.RESET}')
+    print(f' . /  {ANSIColors.INFO} ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻{ANSIColors.RESET}  {url}')
+    print()
+
+
+def parse_args(argv, version):
+    parser = ArgumentParser(prog=argv[0], usage=SUPPRESS)
+
+    # Target
+    g_target = parser.add_argument_group('Target')
+    g_target.add_argument('-u', '--url', type=str, required=True, help='input URL')
+    g_target.add_argument('--data', type=str, default='', help='POST data')
+
+    # General
+    g_general = parser.add_argument_group('General')
+    g_general.add_argument('--version', action='version', version=version,
+                           help="Show program's version number and exits")
+    g_general.add_argument('-v', type=int, metavar='DEBUG_LEVEL',
+                           choices=[0, 1, 2, 3, 4, 5, 6], default=1,
+                           help='debug information')
+
+    # Request
+    g_request = parser.add_argument_group('Request')
+    g_request.add_argument('--method', type=str, default='GET', help='Method')
+    g_request.add_argument('--cookie', type=str, default='', help='cookie session')
+    g_request.add_argument('-H', '--header', default=[], action='append', type=str,
+                           help='headers')
+    g_request.add_argument('--random-agent', default=False, action='store_true',
+                           help='Use randomly selected HTTP User-Agent header value')
+    g_request.add_argument('--tamper', default='', type=str, help='tamper file')
+    g_request.add_argument('--timeout', type=int, metavar='Number', default=5,
+                           help='Time to wait for the web page response, default is 5 seconds')
+    g_request.add_argument('--retries', type=int, metavar='Number', default=3,
+                           help='Number of retries on connection failure, default is 3')
+
+    # Testing
+    g_test = parser.add_argument_group('Testing')
+    g_test.add_argument('--prefix', type=str, default='', help='Specify prefix')
+    g_test.add_argument('--suffix', type=str, default='', help='Specify suffix')
+    g_test.add_argument('--technique', type=str, default='',
+                        help='Specify testing techniques, Support RP, AP, and PHP_F options.')
+    g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
+                        help="Default test keywords for 'php://filter'")
+    g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
+                        help='File type detection level. Default: 1')
+    g_test.add_argument('--backend-app', type=str,
+                        choices=['all', 'php', 'aspx', 'jsp'], default='all',
+                        help='Web backend technology (php, aspx, jsp). Default: all.')
+    g_test.add_argument('--lfi-shell', default=False, action='store_true',
+                        help='Prompt for an interactive LFI shell')
+    g_test.add_argument('--move', type=int, metavar='Number', default=5,
+                        help='Number of path traversal levels, default is 5')
+    g_test.add_argument('--path-depth', type=int, metavar='Number', default=0,
+                        help='Traversal range for testing LFI path depth, default is 0')
+    g_test.add_argument('--skip-xss', default=False, action='store_true',
+                        help='Skip XSS payload testing')
+    g_test.add_argument('--test-skip', type=str, metavar='Prompt', default='',
+                        help='Skip payload tests for the specified prompt.')
+
+    # Detection
+    g_detect = parser.add_argument_group('Detection')
+    g_detect.add_argument('--detect-prefix', type=str, default='',
+                          help='Context prefix for LFI file output')
+    g_detect.add_argument('--detect-suffix', type=str, default='',
+                          help='Context suffix for LFI file output')
+    g_detect.add_argument('--dump', default=False, action='store_true',
+                          help='Convert text output into a download')
+
+    # Output / Session
+    g_session = parser.add_argument_group('Output / Session')
+    g_session.add_argument('--batch', default=False, action='store_true',
+                           help='Never ask for user input, use the default behavior')
+    g_session.add_argument('--answer', type=str, default='',
+                           help='Set predefined answers (e.g. "quit=N,follow=N")')
+    g_session.add_argument('--flush-session', default=False, action='store_true',
+                           help='Flush session files for current target')
+
+    # Miscellaneous
+    g_misc = parser.add_argument_group('Miscellaneous')
+    g_misc.add_argument('--os', type=str, metavar='OS type',
+                        choices=['windows', 'linux'], default='all',
+                        help='Specify the backend operating system')
+
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('-p', type=str, default='', metavar='PARAM',
+                       help='Specify parameters')
+    group.add_argument('--skip', type=str, default='', metavar='PARAM',
+                       help='skip parameters')
+
+    return parser.parse_args()
