@@ -8,7 +8,7 @@ from base64 import b64encode
 
 def build_iconv_chain(marker_string):
     """Build a php://filter iconv chain that prepends marker_string to the output."""
-    b64_payload = b64encode(marker_string.encode('utf-8')).decode('utf-8')
+    b64_payload = b64encode(marker_string.encode('utf-8')).decode('utf-8').rstrip('=')
     filters = "convert.base64-encode|convert.base64-encode|convert.base64-encode|convert.iconv.utf-8.utf-7|"
     for c in reversed(b64_payload):
         hex_code = format(ord(c), 'x')

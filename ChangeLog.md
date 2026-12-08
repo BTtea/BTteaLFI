@@ -13,7 +13,7 @@
 
   5. **pearcmd (config-create)** — writes a persistent webshell that reads commands from the `X-C` HTTP header via `$_SERVER['HTTP_X_C']`. The webshell is written once during setup; subsequent commands are fast single-request operations.
 
-  6. **php://filter (executable)** — uses iconv chain to prepend PHP code that reads commands from the `X-C` header via backtick operator. The PHP template `<?php echo"PREFIX".`$_SERVER[HTTP_X_C]`."SUFFIX";   //` (54 bytes) is carefully designed: length divisible by 3 (no base64 `=` padding), `//` replaces `?>` (whose `>` = 0x3E always produces base64 `+`), and all-letter markers keep base64 indices below 62. The iconv chain is built once and reused for every command.
+  6. **php://filter (executable)** — uses iconv chain to prepend `<?php eval($_POST[9]);//?>` which closes the PHP tag with `?>` so garbled iconv content becomes harmless HTML output. `eval()` is a language construct that cannot be disabled via `disable_functions`. Commands are passed via POST parameter `9` as PHP code with `hex2bin()` for safe command encoding. The iconv chain is built once and reused for every command.
 
   7. **php://filter (read-only) → CVE-2024-2961** — when php://filter is detected as read-only (prepended PHP code appears as literal text instead of executing), attempts CVE-2024-2961 exploitation. Probes for `ISO-2022-CN-EXT` charset availability via `convert.iconv.UTF-8.ISO-2022-CN-EXT`, then attempts to trigger the glibc iconv heap buffer overflow. Full heap exploitation (write primitive via corrupted `zend_mm_heap`) requires version-specific offsets; detection and charset probing are implemented.
 
