@@ -12,8 +12,8 @@ class AbsolutePathTechnique(BaseTechnique):
     technique_id = 'AP'
     technique_name = 'absolute path'
 
-    def test(self, parts, injection_index, http_method):
-        param_name = f'#{injection_index + 1}*'
+    def test(self, parts, injection_index, http_method, param_label=None):
+        param_name = param_label or f'#{injection_index + 1}*'
         cfg = self.config
 
         for os_name, path_type, entry in load_payloads(

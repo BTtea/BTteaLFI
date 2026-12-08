@@ -11,8 +11,8 @@ class RelativePathTechnique(BaseTechnique):
     technique_id = 'RP'
     technique_name = 'relative path'
 
-    def test(self, parts, injection_index, http_method):
-        param_name = f'#{injection_index + 1}*'
+    def test(self, parts, injection_index, http_method, param_label=None):
+        param_name = param_label or f'#{injection_index + 1}*'
         cfg = self.config
 
         move_start = cfg.path_depth if cfg.path_depth else 1

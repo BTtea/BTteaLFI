@@ -3,7 +3,6 @@
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
-from urllib.parse import urlparse
 from lib.tamper import apply_tampers
 from lib.logger import http_code_status
 
@@ -14,7 +13,7 @@ class Finding:
     def __init__(self, http_method, param_name, technique_type, payload, move=0):
         self.http_method = http_method
         self.param_name = param_name
-        self.type = technique_type
+        self.technique_type = technique_type
         self.payload = payload
         self.move = move
 
@@ -22,7 +21,7 @@ class Finding:
         return {
             'HTTP_method': self.http_method,
             'Parameter_Name': self.param_name,
-            'Type': self.type,
+            'Type': self.technique_type,
             'Payload': self.payload,
             'move': self.move,
         }
@@ -39,13 +38,14 @@ class BaseTechnique:
         self.client = http_client
         self.logger = config.logger
 
-    def test(self, parts, injection_index, http_method):
+    def test(self, parts, injection_index, http_method, param_label=None):
         """Run this technique against the given injection point.
 
         Args:
             parts: list of strings from splitting on '*'
             injection_index: which injection point to test (0-based)
             http_method: 'GET' or 'POST'
+            param_label: display name for the parameter (default: '#N*')
 
         Returns:
             Finding on success, None on failure, 'Q' on user quit.
@@ -56,22 +56,13 @@ class BaseTechnique:
         """Build a full request with the payload injected and send it."""
         full_payload = self.config.prefix + payload_str + self.config.suffix
         full_payload = apply_tampers(self.config.tamper_names, full_payload)
-        test_case = self._combine_injection(full_payload, injection_index, parts)
+        test_case = combine_injection(full_payload, injection_index, parts)
         self.logger.payload(test_case)
 
         if http_method == 'GET':
             return self.client.send_request(url_override=test_case), test_case
         else:
             return self.client.send_request(post_override=test_case), test_case
-
-    def _combine_injection(self, mark, index, parts):
-        """Reconstruct the full query string with the payload at the given injection point."""
-        result = ''
-        for j in range(len(parts)):
-            result += parts[j]
-            if j == index:
-                result += mark
-        return result
 
     def _check_response(self, resp):
         """Check if response is valid. Returns False if quit or empty."""
@@ -88,3 +79,13 @@ class BaseTechnique:
                 self.logger.debug(f"skipping test {message}")
                 return True
         return False
+
+
+def combine_injection(mark, index, parts):
+    """Reconstruct the full query/body with the payload at the given injection point."""
+    result = ''
+    for j in range(len(parts)):
+        result += parts[j]
+        if j == index:
+            result += mark
+    return result

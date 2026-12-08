@@ -4,7 +4,7 @@
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
 from lib.techniques import TECHNIQUE_REGISTRY
-from lib.techniques.base import Finding
+from lib.techniques.base import Finding, combine_injection
 from lib.fingerprint import detect_from_headers, detect_from_error
 from lib.logger import random_string, ask_question, http_code_status
 from lib.tamper import apply_tampers
@@ -77,12 +77,19 @@ class Scanner:
 
         # Try POST injection points first, then GET
         for http_method in ('POST', 'GET'):
-            if http_method == 'POST' and not target.has_post_markers():
-                continue
-            if http_method == 'GET' and not target.has_get_markers():
+            has_markers = (target.has_post_markers() if http_method == 'POST'
+                           else target.has_get_markers())
+            has_params = (bool(target.post_data) if http_method == 'POST'
+                          else bool(target.parsed_url.query))
+
+            if not has_markers and not has_params:
                 continue
 
-            scan_result = self._scan_method(http_method)
+            if has_markers:
+                scan_result = self._scan_marked(http_method)
+            else:
+                scan_result = self._scan_auto(http_method)
+
             if scan_result == 'Q':
                 break
             if scan_result and scan_result.has_findings():
@@ -108,8 +115,8 @@ class Scanner:
 
         return result
 
-    def _scan_method(self, http_method):
-        """Scan all injection points for a given HTTP method."""
+    def _scan_marked(self, http_method):
+        """Scan injection points that the user explicitly marked with '*'."""
         target = self.config.target
         parts, point_count = target.get_injection_points(http_method)
         result = ScanResult()
@@ -117,46 +124,77 @@ class Scanner:
         for idx in range(point_count):
             self.logger.info(f"testing {http_method} parameter '#{idx + 1}*'")
 
-            # XSS heuristic test
-            if not self.config.skip_xss:
-                xss_result = self._xss_heuristic(parts, idx, http_method)
-                if xss_result == 'Q':
-                    return 'Q'
-
-            # Run each configured technique
-            for tech_id in self.config.techniques:
-                tech_class = TECHNIQUE_REGISTRY.get(tech_id)
-                if not tech_class:
-                    continue
-
-                technique = tech_class(self.config, self.client)
-                finding = technique.test(parts, idx, http_method)
-
-                if finding == 'Q':
-                    return 'Q'
-                if isinstance(finding, Finding):
-                    result.findings.append(finding)
-
-                    # Update OS info from scan
-                    if self.config.os_type != 'all':
-                        result.os_type = self.config.os_type
-
-            if result.has_findings():
+            finding_result = self._test_injection(parts, idx, http_method,
+                                                  f'#{idx + 1}*')
+            if finding_result == 'Q':
+                return 'Q'
+            if finding_result:
+                result.findings.extend(finding_result)
                 return result
-
-            self.logger.warning(
-                f"(custom) {http_method} parameter '#{idx + 1}*' does not seem to be injectable")
 
         return result
 
-    def _xss_heuristic(self, parts, injection_index, http_method):
+    def _scan_auto(self, http_method):
+        """Auto-enumerate all parameters when no '*' markers are present."""
+        target = self.config.target
+        result = ScanResult()
+
+        for param_name, parts, idx in target.auto_inject_points(
+                http_method, self.config.specify_params, self.config.skip_params):
+            self.logger.info(f"testing {http_method} parameter '{param_name}'")
+
+            finding_result = self._test_injection(parts, idx, http_method,
+                                                  param_name)
+            if finding_result == 'Q':
+                return 'Q'
+            if finding_result:
+                result.findings.extend(finding_result)
+                return result
+
+        return result
+
+    def _test_injection(self, parts, idx, http_method, param_label):
+        """Test a single injection point with XSS heuristic + all techniques.
+
+        Returns list of Findings on success, 'Q' on quit, None on no findings.
+        """
+        # XSS heuristic test
+        if not self.config.skip_xss:
+            xss_result = self._xss_heuristic(parts, idx, http_method, param_label)
+            if xss_result == 'Q':
+                return 'Q'
+
+        findings = []
+
+        # Run each configured technique
+        for tech_id in self.config.techniques:
+            tech_class = TECHNIQUE_REGISTRY.get(tech_id)
+            if not tech_class:
+                continue
+
+            technique = tech_class(self.config, self.client)
+            finding = technique.test(parts, idx, http_method, param_label=param_label)
+
+            if finding == 'Q':
+                return 'Q'
+            if isinstance(finding, Finding):
+                findings.append(finding)
+
+        if findings:
+            return findings
+
+        self.logger.warning(
+            f"(custom) {http_method} parameter '{param_label}' does not seem to be injectable")
+        return None
+
+    def _xss_heuristic(self, parts, injection_index, http_method, param_label):
         """Run XSS heuristic test to detect reflections and error messages."""
         marker1 = random_string()
         marker2 = random_string()
         xss_payload = f"'{marker1}<'\">{marker2}"
 
         full_payload = apply_tampers(self.config.tamper_names, xss_payload)
-        test_case = _combine_injection(full_payload, injection_index, parts)
+        test_case = combine_injection(full_payload, injection_index, parts)
         self.logger.payload(test_case)
 
         if http_method == 'GET':
@@ -172,12 +210,10 @@ class Scanner:
         if resp.status_code != 200:
             self.logger.debug(f'got the http code : {http_code_status(resp.status_code)}')
 
-        param_name = f'#{injection_index + 1}*'
-
         if xss_payload in resp.body:
             self.logger.info(
                 f"heuristic (XSS) test shows that {http_method} parameter "
-                f"'{param_name}' might be vulnerable to cross-site scripting (XSS) attacks",
+                f"'{param_label}' might be vulnerable to cross-site scripting (XSS) attacks",
                 bold=True)
 
         # Try to detect backend from error messages
@@ -206,12 +242,3 @@ class Scanner:
                     self.config.os_type = os_type
 
         return None
-
-
-def _combine_injection(mark, index, parts):
-    result = ''
-    for j in range(len(parts)):
-        result += parts[j]
-        if j == index:
-            result += mark
-    return result

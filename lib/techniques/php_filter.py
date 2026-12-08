@@ -12,8 +12,8 @@ class PhpFilterTechnique(BaseTechnique):
     technique_id = 'PHP_F'
     technique_name = 'php://filter wrapper'
 
-    def test(self, parts, injection_index, http_method):
-        param_name = f'#{injection_index + 1}*'
+    def test(self, parts, injection_index, http_method, param_label=None):
+        param_name = param_label or f'#{injection_index + 1}*'
         cfg = self.config
 
         # Determine the target file for php://filter test

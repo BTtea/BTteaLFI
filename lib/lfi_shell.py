@@ -7,7 +7,7 @@ import os
 import re
 from lib.logger import ANSIColors, ask_question, formatted_size, http_code_status
 from lib.tamper import apply_tampers
-from lib.scanner import _combine_injection
+from lib.techniques.base import combine_injection
 
 
 def show_findings(result):
@@ -21,8 +21,8 @@ def show_findings(result):
         f"Parameter: {findings[0].param_name} ({findings[0].http_method})"
     )
     for i, f in enumerate(findings):
-        depth_info = f" - {f.move} Traversal depth" if f.type == 'relative path' and f.move else ''
-        print(f"    Type: {f.type}{depth_info}")
+        depth_info = f" - {f.move} Traversal depth" if f.technique_type == 'relative path' and f.move else ''
+        print(f"    Type: {f.technique_type}{depth_info}")
         print(f"    Payload: {f.payload}")
         if i < len(findings) - 1:
             print()
@@ -39,34 +39,45 @@ def run_lfi_shell(config, http_client, result):
 
     # Sort findings by priority: absolute path > relative path > php://filter
     priority = {'absolute path': 1, 'relative path': 2, 'php://filter wrapper': 3}
-    findings.sort(key=lambda f: priority.get(f.type, 99))
+    findings.sort(key=lambda f: priority.get(f.technique_type, 99))
 
     # Let user choose technique if multiple
     chosen = findings[0]
     if len(findings) > 1:
         question = "Which path traversal technique should be used?\n"
-        question += f"[1] {findings[0].type} (default)\n"
+        question += f"[1] {findings[0].technique_type} (default)\n"
         for i in range(1, len(findings)):
-            question += f"[{i + 1}] {findings[i].type}\n"
+            question += f"[{i + 1}] {findings[i].technique_type}\n"
         question += "> "
         choices = [str(i) for i in range(1, len(findings) + 1)]
         answer = ask_question(question, choices, '1',
                               batch=config.batch, answers=config.answers)
         chosen = findings[int(answer) - 1]
 
-    # Get injection parts
-    parts, _ = config.target.get_injection_points(chosen.http_method)
-
-    # Determine injection index from param name (e.g. '#1*' -> index 0)
-    inject_idx = int(chosen.param_name[1:-1]) - 1
+    # Get injection parts and index
+    if chosen.param_name.startswith('#') and chosen.param_name.endswith('*'):
+        # Manual marker: '#1*' -> index 0
+        parts, _ = config.target.get_injection_points(chosen.http_method)
+        inject_idx = int(chosen.param_name[1:-1]) - 1
+    else:
+        # Auto-detected param name: rebuild parts from auto_inject_points
+        inject_idx = 0
+        parts = None
+        for pname, pparts, pidx in config.target.auto_inject_points(chosen.http_method):
+            if pname == chosen.param_name:
+                parts, inject_idx = pparts, pidx
+                break
+        if parts is None:
+            config.logger.warning("Could not locate injection point for lfi-shell.")
+            return
 
     # Build path prefix based on technique
     path_prefix = ''
-    if chosen.type == 'relative path':
+    if chosen.technique_type == 'relative path':
         match = re.match(r'^(?:\.\./)+', chosen.payload)
         path_prefix = match.group(0) if match else '../' * chosen.move
 
-    if chosen.type == 'php://filter wrapper':
+    if chosen.technique_type == 'php://filter wrapper':
         question = "Whether to use the default Base64 encoding filter? [Y/n] "
         answer = ask_question(question, ['Y', 'n'], 'Y',
                               batch=config.batch, answers=config.answers)
@@ -92,11 +103,11 @@ def run_lfi_shell(config, http_client, result):
         encoded_input = user_input.replace(' ', '%20')
 
         # Build the payload based on technique
-        if chosen.type == 'relative path':
+        if chosen.technique_type == 'relative path':
             if encoded_input.startswith('/'):
                 encoded_input = encoded_input[1:]
             payload = f"{path_prefix}{encoded_input}"
-        elif chosen.type == 'php://filter wrapper':
+        elif chosen.technique_type == 'php://filter wrapper':
             payload = f"{path_prefix}{encoded_input}"
         else:
             payload = encoded_input
@@ -107,7 +118,7 @@ def run_lfi_shell(config, http_client, result):
 
         payload = config.prefix + payload + config.suffix
         payload = apply_tampers(config.tamper_names, payload)
-        test_case = _combine_injection(payload, inject_idx, parts)
+        test_case = combine_injection(payload, inject_idx, parts)
         config.logger.payload(test_case)
 
         if chosen.http_method == 'GET':
