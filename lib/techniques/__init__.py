@@ -6,9 +6,17 @@
 from lib.techniques.absolute_path import AbsolutePathTechnique
 from lib.techniques.relative_path import RelativePathTechnique
 from lib.techniques.php_filter import PhpFilterTechnique
+from lib.techniques.suffix_truncation import SuffixTruncationTechnique
+from lib.techniques.wrapper import WrapperTechnique
+from lib.techniques.rfi import RfiTechnique
+from lib.techniques.ssrf import SsrfTechnique
 
 TECHNIQUE_REGISTRY = {
     'AP': AbsolutePathTechnique,
     'RP': RelativePathTechnique,
     'PHP_F': PhpFilterTechnique,
+    'ST': SuffixTruncationTechnique,
+    'WRAP': WrapperTechnique,
+    'RFI': RfiTechnique,
+    'SSRF': SsrfTechnique,
 }

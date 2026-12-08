@@ -20,8 +20,12 @@ def parse_args(argv, version):
 
     # Target
     g_target = parser.add_argument_group('Target')
-    g_target.add_argument('-u', '--url', type=str, required=True, help='input URL')
+    g_target.add_argument('-u', '--url', type=str, default='', help='input URL')
+    g_target.add_argument('-r', type=str, metavar='REQUESTFILE', default='',
+                          help='Load HTTP request from a file (e.g. saved from Burp Suite)')
     g_target.add_argument('--data', type=str, default='', help='POST data')
+    g_target.add_argument('--force-ssl', default=False, action='store_true',
+                          help='Force usage of SSL/HTTPS for requests (useful with -r)')
 
     # General
     g_general = parser.add_argument_group('General')
@@ -50,7 +54,7 @@ def parse_args(argv, version):
     g_test.add_argument('--prefix', type=str, default='', help='Specify prefix')
     g_test.add_argument('--suffix', type=str, default='', help='Specify suffix')
     g_test.add_argument('--technique', type=str, default='',
-                        help='Specify testing techniques, Support RP, AP, and PHP_F options.')
+                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
@@ -64,6 +68,15 @@ def parse_args(argv, version):
                         help='Number of path traversal levels, default is 5')
     g_test.add_argument('--path-depth', type=int, metavar='Number', default=0,
                         help='Traversal range for testing LFI path depth, default is 0')
+    g_test.add_argument('--st-range', type=str, metavar='MAX-MIN', default='',
+                        help='Suffix truncation test range (e.g. 4096-3900). '
+                             'Default: 4096-4000 for Linux, 256-100 for Windows')
+    g_test.add_argument('--callback-host', type=str, metavar='HOST', default='',
+                        help='Your IP/hostname reachable from the target for '
+                             'out-of-band SSRF detection (e.g. 192.168.1.100)')
+    g_test.add_argument('--callback-port', type=int, metavar='PORT', default=0,
+                        help='Fixed port for the SSRF callback listener. '
+                             'Default: random port in 49152-65535')
     g_test.add_argument('--skip-xss', default=False, action='store_true',
                         help='Skip XSS payload testing')
     g_test.add_argument('--test-skip', type=str, metavar='Prompt', default='',
@@ -99,4 +112,9 @@ def parse_args(argv, version):
     group.add_argument('--skip', type=str, default='', metavar='PARAM',
                        help='skip parameters')
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    if not args.url and not args.r:
+        parser.error("one of the arguments -u/--url or -r is required")
+    args._move_explicitly_set = '--move' in argv
+    args._method_explicitly_set = '--method' in argv
+    return args

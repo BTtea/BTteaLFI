@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.01`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.03`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 
@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.01
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.03
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -39,7 +39,9 @@ optional arguments:
 
 Target:
   -u URL, --url URL     input URL
+  -r REQUESTFILE        Load HTTP request from a file (e.g. saved from Burp Suite)
   --data DATA           POST data
+  --force-ssl           Force usage of SSL/HTTPS for requests (useful with -r)
 
 General:
   --version             Show program's version number and exits
@@ -59,15 +61,21 @@ Testing:
   --prefix PREFIX       Specify prefix
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
-                        Specify testing techniques, Support RP, AP, and PHP_F options.
+                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
-  --level {1,2,3}       File type detection level, the higher the level, the more file types can be detected. Default: 1
+  --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
-                        Web backend technology (php, asp, jsp). Default: all.
+                        Web backend technology (php, aspx, jsp). Default: all.
   --lfi-shell           Prompt for an interactive LFI shell
   --move Number         Number of path traversal levels, default is 5
   --path-depth Number   Traversal range for testing LFI path depth, default is 0
+  --st-range MAX-MIN    Suffix truncation test range (e.g. 4096-3900).
+                        Default: 4096-4000 for Linux, 256-100 for Windows
+  --callback-host HOST  Your IP/hostname reachable from the target for
+                        out-of-band RFI/SSRF detection (e.g. 192.168.1.100)
+  --callback-port PORT  Fixed port for the SSRF callback listener.
+                        Default: random port in 49152-65535
   --skip-xss            Skip XSS payload testing
   --test-skip Prompt    Skip payload tests for the specified prompt.
 
@@ -139,6 +147,26 @@ Miscellaneous:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --lfi-shell --dump`
 
+* Load a raw HTTP request file saved from Burp Suite
+
+  `python bttealfi.py -r request.txt --batch`
+
+  * Force HTTPS when the request file doesn't specify it
+
+    `python bttealfi.py -r request.txt --force-ssl --batch`
+
+* Specify testing techniques
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique RFI,SSRF --callback-host 192.168.1.100 --batch`
+
+* Test suffix truncation with a custom range
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique ST --st-range 4096-3900 --batch`
+
+* Test PHP wrappers only
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique WRAP --batch`
+
 # Some demo screenshots
 #### Using debug parameters
 ![](data/img/debug.png)
@@ -160,10 +188,10 @@ That said, this project has not fully met my expectations. There are many featur
 
 # Future Development Goals
 * Refactor the code and optimize modularizable functions as well as verbose implementations
-* Introduce 4096 (Linux) and 256 (Windows) suffix truncation testing techniques
-* Added RFI and SSRF testing techniques
-* Added detection techniques for various wrappers
-* Add a new parameter `-r`
+* ~~Introduce 4096 (Linux) and 256 (Windows) suffix truncation testing techniques~~ ✅ v3.0#beta.03
+* ~~Added RFI and SSRF testing techniques~~ ✅ v3.0#beta.03
+* ~~Added detection techniques for various wrappers~~ ✅ v3.0#beta.03
+* ~~Add a new parameter `-r`~~ ✅ v3.0#beta.03
 * Add a new parameter `--phpinfo`
 * Add a key parameter `--os-shell`
 * Extensions of the `--os-shell` feature:

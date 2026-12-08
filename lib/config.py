@@ -11,20 +11,35 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.02'
+    VERSION = '3.0#beta.03'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
         self.logger = Logger(args.v)
 
+        # If -r is provided, parse request file and fill in defaults
+        if args.r:
+            self._apply_request_file(args)
+
+        # --force-ssl: upgrade http to https
+        if args.force_ssl and args.url.startswith('http://'):
+            args.url = 'https://' + args.url[7:]
+
         # Target
         self.target = InjectionTarget(args.url, args.data, args.cookie)
 
-        # HTTP method (auto-detect POST if --data given)
-        self.method = 'POST' if args.method == 'GET' and args.data else args.method
+        # HTTP method (auto-detect POST if --data given, unless user explicitly set --method)
+        if not getattr(args, '_method_explicitly_set', False) and args.method == 'GET' and args.data:
+            self.method = 'POST'
+        else:
+            self.method = args.method
 
         # Request options
         self.headers = self._build_custom_headers(args.header)
+        if hasattr(args, '_request_file_headers'):
+            merged = args._request_file_headers.copy()
+            merged.update(self.headers)
+            self.headers = merged
         self.random_agent = args.random_agent
         self.timeout = args.timeout
         self.retries = args.retries
@@ -40,6 +55,9 @@ class ScanConfig:
         self.move_explicitly_set = getattr(args, '_move_explicitly_set', False)
         self.path_depth = args.path_depth
         self.skip_xss = args.skip_xss
+        self.st_range = self._parse_st_range(args.st_range)
+        self.callback_host = args.callback_host
+        self.callback_port = args.callback_port
         self.test_skip = [s for s in args.test_skip.split(',') if s]
         self.php_wrapper_target = args.php_wrapper
 
@@ -79,6 +97,101 @@ class ScanConfig:
                     f"Defining the {forbidden} header manually is not allowed; it will be set automatically.")
                 del self.headers[forbidden]
 
+    def _apply_request_file(self, args):
+        """Parse a raw HTTP request file and fill in unset args."""
+        req = self._parse_request_file(args.r)
+        if not args.url:
+            args.url = req['url']
+        if not args.data:
+            args.data = req['data']
+        if not args.cookie:
+            args.cookie = req['cookie']
+        if not getattr(args, '_method_explicitly_set', False):
+            args.method = req['method']
+        args._request_file_headers = req['headers']
+        self.logger.info(f"parsed HTTP request from '{args.r}'")
+        self.logger.debug(f"  → {req['method']} {req['url']}")
+
+    def _parse_request_file(self, filepath):
+        """Parse a raw HTTP request file (e.g. from Burp Suite).
+
+        Returns dict with: method, url, headers, cookie, data.
+        """
+        try:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+        except FileNotFoundError:
+            self.logger.critical(f"request file '{filepath}' not found")
+            raise SystemExit(1)
+
+        # Normalize line endings
+        content = content.replace('\r\n', '\n')
+
+        # Split header section and body
+        if '\n\n' in content:
+            header_section, body = content.split('\n\n', 1)
+        else:
+            header_section = content
+            body = ''
+
+        lines = header_section.strip().splitlines()
+        if not lines:
+            self.logger.critical(f"request file '{filepath}' is empty")
+            raise SystemExit(1)
+
+        # Parse request line: METHOD /path HTTP/1.x
+        request_line = lines[0].strip()
+        parts = request_line.split(' ')
+        if len(parts) < 2:
+            self.logger.critical(f"invalid request line in '{filepath}': {request_line}")
+            raise SystemExit(1)
+        method = parts[0].upper()
+        path = parts[1]
+
+        # Parse headers
+        headers = {}
+        cookie = ''
+        host = ''
+        for line in lines[1:]:
+            if ':' in line:
+                key, value = line.split(':', 1)
+                key_stripped = key.strip()
+                value_stripped = value.strip()
+                lower_key = key_stripped.lower()
+                if lower_key == 'host':
+                    host = value_stripped
+                elif lower_key == 'cookie':
+                    cookie = value_stripped
+                elif lower_key in ('content-length', 'connection'):
+                    continue
+                else:
+                    headers[key_stripped] = value_stripped
+
+        if not host:
+            self.logger.critical(f"no 'Host' header found in request file '{filepath}'")
+            raise SystemExit(1)
+
+        # Determine protocol by port or --force-ssl
+        protocol = 'http'
+        if ':' in host:
+            host_part, port_str = host.rsplit(':', 1)
+            try:
+                if int(port_str) == 443:
+                    protocol = 'https'
+            except ValueError:
+                pass
+
+        url = f"{protocol}://{host}{path}"
+        body = body.strip()
+
+        return {
+            'method': method,
+            'url': url,
+            'headers': headers,
+            'cookie': cookie,
+            'data': body,
+        }
+
     def _build_custom_headers(self, header_list):
         headers = {}
         for h in (header_list or []):
@@ -100,18 +213,46 @@ class ScanConfig:
                 raise SystemExit(1)
         return names
 
+    def _parse_st_range(self, st_range_str):
+        """Parse --st-range 'MAX-MIN' into (max, min) tuple, or None for defaults."""
+        if not st_range_str:
+            return None
+        parts = st_range_str.split('-')
+        if len(parts) != 2:
+            self.logger.error(
+                f"Invalid --st-range format '{st_range_str}'; "
+                f"expected MAX-MIN (e.g. 4096-3900).")
+            raise SystemExit(1)
+        try:
+            high = int(parts[0])
+            low = int(parts[1])
+        except ValueError:
+            self.logger.error(
+                f"Invalid --st-range values '{st_range_str}'; "
+                f"both must be integers.")
+            raise SystemExit(1)
+        if high <= low:
+            self.logger.error(
+                f"Invalid --st-range '{st_range_str}'; "
+                f"MAX ({high}) must be greater than MIN ({low}).")
+            raise SystemExit(1)
+        return (high, low)
+
     def _resolve_techniques(self, technique_str):
-        valid = {'AP', 'RP', 'PHP_F'}
+        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF'}
         if not technique_str:
             techs = ['AP', 'RP']
             if self.backend_app in ('php', 'all'):
                 techs.append('PHP_F')
+            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF'])
             return techs
 
         techs = technique_str.split(',')
         for t in techs:
             if t not in valid:
-                self.logger.error(f"Invalid technique '{t}'; only AP, RP, and PHP_F are supported.")
+                self.logger.error(
+                    f"Invalid technique '{t}'; "
+                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF.")
                 raise SystemExit(1)
         return techs
 

@@ -1,3 +1,35 @@
+### 2026/12/08 - v3.0#beta.03
+
+#### New Features
+* Added `-r` parameter to load raw HTTP request files (Burp Suite style), supporting full header/cookie/method/body extraction with automatic HTTPS detection by port 443.
+
+* Added `--force-ssl` parameter to force HTTPS for requests when using `-r` or `-u`.
+
+* Added automatic JSON POST body enumeration: when `-r` or `--data` contains a JSON body, the scanner auto-detects and iterates over all string values, including nested objects (dot notation: `user.name`) and arrays (index notation: `items[0]`).
+
+* Added suffix truncation testing technique (`ST`): tests null byte truncation (`%00`) for PHP < 5.3.4, and long path truncation by prepending slashes — 4096→4000 for Linux, 256→100 for Windows (configurable via `--st-range`).
+
+* Added `--st-range` parameter for custom suffix truncation range (e.g. `--st-range 4096-3900`).
+
+* Added PHP wrapper detection technique (`WRAP`): tests `data://text/plain;base64,...` (inline data inclusion), `php://input` (POST body inclusion with PHP code execution detection), and `expect://` (command execution — `id` for Linux, `ver` for Windows).
+
+* Added Remote File Inclusion technique (`RFI`): uses out-of-band callback with PHP payload to distinguish code execution (RFI) from content inclusion without execution.
+
+* Added SSRF detection technique (`SSRF`): uses out-of-band callback to detect if the target server makes outbound HTTP requests.
+
+* Added `--callback-host` parameter to specify the attacker's IP for RFI/SSRF out-of-band detection. When not set, the tool prompts with auto-detected local LAN IPs for selection.
+
+* Added `--callback-port` parameter to specify a fixed port for the OOB callback listener. Default: random port in 49152-65535 range.
+
+* New techniques `ST`, `WRAP`, `RFI`, `SSRF` are included in the default technique set alongside `AP`, `RP`, `PHP_F`.
+
+#### Improvements
+* `random_string()` now uses `sample` instead of `choices` to guarantee 6 non-repeating random letters.
+
+* Windows suffix truncation warning prompt default changed from `N` to `Y` (continue testing by default).
+
+---
+
 ### 2026/12/08 - v3.0#beta.02
 
 #### Improvements

@@ -118,10 +118,53 @@ def ask_question(question, choices, default, batch=False, answers=None):
             return choice
 
 
+def ask_selection(question, options, default=1, batch=False, answers=None):
+    """Display numbered options and wait for user selection.
+
+    Returns the selected option string.  *default* is 1-based.
+    ``--answer`` matching uses substring on *question*, value is the number.
+    """
+    print(f"{ANSIColors.BOLD}{question}{ANSIColors.RESET}")
+    for i, opt in enumerate(options, 1):
+        default_mark = ' (default)' if i == default else ''
+        print(f"[{i}] {opt}{default_mark}")
+
+    while True:
+        print(f"{ANSIColors.BOLD}> {ANSIColors.RESET}", end='')
+
+        if batch:
+            choice = default
+            if answers:
+                for ans in answers:
+                    parts = ans.split('=', 1)
+                    if len(parts) == 2 and parts[0] in question:
+                        try:
+                            choice = int(parts[1])
+                        except ValueError:
+                            print(f"\n[ERROR] Incorrect usage of the '--answer' "
+                                  f"option for selection prompt.")
+                            raise SystemExit(1)
+                        break
+            if choice < 1 or choice > len(options):
+                choice = default
+            print(choice)
+            return options[choice - 1]
+
+        raw = input()
+        if not raw.strip():
+            return options[default - 1]
+        try:
+            idx = int(raw.strip())
+            if 1 <= idx <= len(options):
+                return options[idx - 1]
+        except ValueError:
+            pass
+
+
 def random_string(length=6):
-    from random import choices
+    from random import sample
     from string import ascii_letters
-    return ''.join(choices(ascii_letters, k=length))
+    return ''.join(sample(ascii_letters, k=length))
 
 
 def formatted_size(s):
