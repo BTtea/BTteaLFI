@@ -1,3 +1,27 @@
+### 2026/12/08 - v3.0#beta.04
+
+#### New Features
+* Added `--phpinfo` parameter to specify the URL of a phpinfo() page on the target, enabling race condition attacks.
+
+* Added phpinfo() LFI race condition technique (`RC`): uploads a PHP payload to the phpinfo page, extracts the temp file path from `$_FILES[tmp_name]`, and uses TCP back-pressure to keep the temp file alive while firing multiple parallel LFI requests. Dummy file uploads are placed after the target file in the multipart body, forcing phpinfo to continue rendering `$_FILES` entries and widening the race window.
+
+* Added session upload progress LFI race condition technique (`RC`): injects PHP code via `PHP_SESSION_UPLOAD_PROGRESS` and races to include the session file via LFI. Automatically extracts `session.save_path`, `session.upload_progress.enabled`, `session.upload_progress.cleanup`, `session.upload_progress.prefix`, and `session.upload_progress.name` from phpinfo output. When `session.upload_progress.cleanup` is Off, skips the race and uses a single request instead. Uses trickle upload (slow chunked sending) to extend the race window, with multiple parallel LFI requests per attempt. Falls back to common default session directories (`/tmp`, `/var/lib/php/sessions`, `/var/lib/php/session`) when `session.save_path` is empty.
+
+* Both race condition attacks are included in the default technique set but silently skip when `--phpinfo` is not provided.
+
+#### Bug Fixes
+* Fixed suffix truncation sending the same payload repeatedly for paths without slashes (e.g. `web.config`, `web.xml`). Now skips long path truncation for payloads with no path separator.
+
+* Fixed suffix truncation slash padding to insert from the first slash position instead of always prepending. `etc/passwd` now pads as `etc/////passwd` instead of `/////etc/passwd`.
+
+* Fixed duplicate `Content-Type` header when using `-r` or `--header` to specify a custom Content-Type. The tool no longer adds its auto-detected Content-Type when the user has already defined one.
+
+* Fixed `web server operating system` always showing `Unknown` even when the backend OS was detected during scanning (e.g. via Windows path payloads). The scan result now correctly inherits the OS detected by techniques.
+
+* All SSL/TLS connections now skip certificate verification, matching the behavior of `curl -k`. This allows testing targets with self-signed or invalid certificates.
+
+---
+
 ### 2026/12/08 - v3.0#beta.03
 
 #### New Features

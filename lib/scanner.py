@@ -109,9 +109,19 @@ class Scanner:
             if result.app_banner == 'Unknown':
                 result.app_banner = self.fingerprint.app_banner
 
+        # Fill from config when techniques detected OS/app during scanning
+        if not result.os_type and self.config.os_type not in ('', 'all'):
+            result.os_type = self.config.os_type
+        if not result.app_type and self.config.backend_app not in ('', 'all'):
+            result.app_type = self.config.backend_app
+
         # Fill os_banner from os_type if still unknown
         if result.os_type and result.os_banner == 'Unknown':
             result.os_banner = result.os_type.capitalize()
+
+        # Fill app_banner from app_type if still unknown
+        if result.app_type and result.app_banner == 'Unknown':
+            result.app_banner = result.app_type.upper()
 
         return result
 

@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.03`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.04`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 
@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.03
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.04
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -61,7 +61,7 @@ Testing:
   --prefix PREFIX       Specify prefix
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
-                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF
+                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
   --level {1,2,3}       File type detection level. Default: 1
@@ -72,6 +72,8 @@ Testing:
   --path-depth Number   Traversal range for testing LFI path depth, default is 0
   --st-range MAX-MIN    Suffix truncation test range (e.g. 4096-3900).
                         Default: 4096-4000 for Linux, 256-100 for Windows
+  --phpinfo URL         URL of a phpinfo() page on the target for race
+                        condition attacks (e.g. http://target/info.php)
   --callback-host HOST  Your IP/hostname reachable from the target for
                         out-of-band RFI/SSRF detection (e.g. 192.168.1.100)
   --callback-port PORT  Fixed port for the SSRF callback listener.
@@ -167,6 +169,10 @@ Miscellaneous:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --technique WRAP --batch`
 
+* Race condition attacks (requires a phpinfo page)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --batch`
+
 # Some demo screenshots
 #### Using debug parameters
 ![](data/img/debug.png)
@@ -187,12 +193,12 @@ That said, this project has not fully met my expectations. There are many featur
 
 
 # Future Development Goals
-* Refactor the code and optimize modularizable functions as well as verbose implementations
+* ~~Refactor the code and optimize modularizable functions as well as verbose implementations~~ ✅ v3.0#beta.01
 * ~~Introduce 4096 (Linux) and 256 (Windows) suffix truncation testing techniques~~ ✅ v3.0#beta.03
 * ~~Added RFI and SSRF testing techniques~~ ✅ v3.0#beta.03
 * ~~Added detection techniques for various wrappers~~ ✅ v3.0#beta.03
 * ~~Add a new parameter `-r`~~ ✅ v3.0#beta.03
-* Add a new parameter `--phpinfo`
+* ~~Add a new parameter `--phpinfo`~~ ✅ v3.0#beta.04
 * Add a key parameter `--os-shell`
 * Extensions of the `--os-shell` feature:
   * Exploit RCE for all detected techniques
@@ -200,8 +206,8 @@ That said, this project has not fully met my expectations. There are many featur
   * Detect and exploit CVE-2012-1823
   * Detect and exploit CVE-2024-4577
   * Detect and exploit CVE-2024-2961
-  * Exploit phpinfo.php through race conditions
-  * Exploit Session Upload Progress via race conditions
+  * ~~Exploit phpinfo.php through race conditions~~ ✅ v3.0#beta.04
+  * ~~Exploit Session Upload Progress via race conditions~~ ✅ v3.0#beta.04
 
 
 # Acknowledgements

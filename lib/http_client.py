@@ -8,6 +8,11 @@ import ssl
 from random import choice
 from lib.logger import ask_question
 
+# Pentest tool: skip certificate verification for self-signed / invalid certs
+SSL_CONTEXT = ssl.create_default_context()
+SSL_CONTEXT.check_hostname = False
+SSL_CONTEXT.verify_mode = ssl.CERT_NONE
+
 
 class HTTPResponse:
     def __init__(self, raw_response):
@@ -122,8 +127,9 @@ class HTTPClient:
         req += "Cache-Control: no-cache\r\n"
         req += "Accept: */*\r\n"
 
-        if cfg.target.content_type():
-            req += f"Content-Type: {cfg.target.content_type()}\r\n"
+        if 'Content-Type' not in cfg.headers:
+            if cfg.target.content_type():
+                req += f"Content-Type: {cfg.target.content_type()}\r\n"
 
         for key, value in cfg.headers.items():
             req += f"{key}: {value}\r\n"
@@ -142,7 +148,7 @@ class HTTPClient:
         conn = socket.create_connection(
             (target.domain, target.port), timeout=self.config.timeout)
         if target.protocol == 'https':
-            conn = ssl.create_default_context().wrap_socket(
+            conn = SSL_CONTEXT.wrap_socket(
                 conn, server_hostname=target.domain)
         try:
             conn.sendall(req.encode())

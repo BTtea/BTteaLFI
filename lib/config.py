@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.03'
+    VERSION = '3.0#beta.04'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -56,6 +56,7 @@ class ScanConfig:
         self.path_depth = args.path_depth
         self.skip_xss = args.skip_xss
         self.st_range = self._parse_st_range(args.st_range)
+        self.phpinfo = args.phpinfo
         self.callback_host = args.callback_host
         self.callback_port = args.callback_port
         self.test_skip = [s for s in args.test_skip.split(',') if s]
@@ -110,7 +111,7 @@ class ScanConfig:
             args.method = req['method']
         args._request_file_headers = req['headers']
         self.logger.info(f"parsed HTTP request from '{args.r}'")
-        self.logger.debug(f"  → {req['method']} {req['url']}")
+        self.logger.debug(f"  {req['method']} {req['url']}")
 
     def _parse_request_file(self, filepath):
         """Parse a raw HTTP request file (e.g. from Burp Suite).
@@ -239,12 +240,12 @@ class ScanConfig:
         return (high, low)
 
     def _resolve_techniques(self, technique_str):
-        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF'}
+        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC'}
         if not technique_str:
             techs = ['AP', 'RP']
             if self.backend_app in ('php', 'all'):
                 techs.append('PHP_F')
-            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF'])
+            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC'])
             return techs
 
         techs = technique_str.split(',')
@@ -252,7 +253,7 @@ class ScanConfig:
             if t not in valid:
                 self.logger.error(
                     f"Invalid technique '{t}'; "
-                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF.")
+                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC.")
                 raise SystemExit(1)
         return techs
 
