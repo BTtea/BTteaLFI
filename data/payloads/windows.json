@@ -6,6 +6,17 @@
                     "level":1,
                     "path": "C:/Windows/win.ini",
                     "content": "; for 16-bit app support",
+                    "message": "absolute path 'C:/Windows/win.ini' (Windows)",
+                    "error":[],
+                    "argv":{
+                        "GET" :"",
+                        "POST":""
+                    }
+                },
+                {
+                    "level":1,
+                    "path": "C:\\Windows\\win.ini",
+                    "content": "; for 16-bit app support",
                     "message": "absolute path 'C:\\Windows\\win.ini' (Windows)",
                     "error":[],
                     "argv":{
@@ -16,6 +27,17 @@
                 {
                     "level":1,
                     "path": "C:/Windows/system.ini",
+                    "content": "; for 16-bit app support",
+                    "message": "absolute path 'C:/Windows/system.ini' (Windows)",
+                    "error":[],
+                    "argv":{
+                        "GET" :"",
+                        "POST":""
+                    }
+                },
+                {
+                    "level":1,
+                    "path": "C:\\Windows\\system.ini",
                     "content": "; for 16-bit app support",
                     "message": "absolute path 'C:\\Windows\\system.ini' (Windows)",
                     "error":[],
@@ -32,6 +54,17 @@
                 {
                     "level":3,
                     "path": "C:/xampp/php/php.ini",
+                    "content": ";;;;;;;;;;;;;;;;;;;\r\n; About php.ini   ;\r\n;;;;;;;;;;;;;;;;;;;",
+                    "message": "absolute path 'C:/xampp/php/php.ini' (Windows)",
+                    "error":[],
+                    "argv":{
+                        "GET" :"",
+                        "POST":""
+                    }
+                },
+                {
+                    "level":3,
+                    "path": "C:\\xampp\\php\\php.ini",
                     "content": ";;;;;;;;;;;;;;;;;;;\r\n; About php.ini   ;\r\n;;;;;;;;;;;;;;;;;;;",
                     "message": "absolute path 'C:\\xampp\\php\\php.ini' (Windows)",
                     "error":[],
@@ -84,7 +117,18 @@
                     "level":1,
                     "path": "Windows/win.ini",
                     "content": "; for 16-bit app support",
-                    "message": "relative path 'C:\\Windows\\win.ini' (Windows)",
+                    "message": "relative path 'Windows/win.ini' (Windows)",
+                    "error":[],
+                    "argv":{
+                        "GET" :"",
+                        "POST":""
+                    }
+                },
+                {
+                    "level":1,
+                    "path": "Windows\\win.ini",
+                    "content": "; for 16-bit app support",
+                    "message": "relative path 'Windows\\win.ini' (Windows)",
                     "error":[],
                     "argv":{
                         "GET" :"",
@@ -95,7 +139,18 @@
                     "level":1,
                     "path": "Windows/system.ini",
                     "content": "; for 16-bit app support",
-                    "message": "relative path 'C:\\Windows\\system.ini' (Windows)",
+                    "message": "relative path 'Windows/system.ini' (Windows)",
+                    "error":[],
+                    "argv":{
+                        "GET" :"",
+                        "POST":""
+                    }
+                },
+                {
+                    "level":1,
+                    "path": "Windows\\system.ini",
+                    "content": "; for 16-bit app support",
+                    "message": "relative path 'Windows\\system.ini' (Windows)",
                     "error":[],
                     "argv":{
                         "GET" :"",
@@ -111,7 +166,18 @@
                     "level":3,
                     "path": "xampp/php/php.ini",
                     "content": ";;;;;;;;;;;;;;;;;;;\r\n; About php.ini   ;\r\n;;;;;;;;;;;;;;;;;;;",
-                    "message": "relative path 'C:\\xampp\\php\\php.ini' (Windows)",
+                    "message": "relative path 'xampp/php/php.ini' (Windows)",
+                    "error":[],
+                    "argv":{
+                        "GET" :"",
+                        "POST":""
+                    }
+                },
+                {
+                    "level":3,
+                    "path": "xampp\\php\\php.ini",
+                    "content": ";;;;;;;;;;;;;;;;;;;\r\n; About php.ini   ;\r\n;;;;;;;;;;;;;;;;;;;",
+                    "message": "relative path 'xampp\\php\\php.ini' (Windows)",
                     "error":[],
                     "argv":{
                         "GET" :"",

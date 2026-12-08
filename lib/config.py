@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.01'
+    VERSION = '3.0#beta.02'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -37,6 +37,7 @@ class ScanConfig:
         self.suffix = args.suffix
         self.level = args.level
         self.move = args.move
+        self.move_explicitly_set = getattr(args, '_move_explicitly_set', False)
         self.path_depth = args.path_depth
         self.skip_xss = args.skip_xss
         self.test_skip = [s for s in args.test_skip.split(',') if s]
@@ -143,7 +144,7 @@ class ScanConfig:
                 self.logger.critical("all testable parameters you provided are not present within the given request data")
                 raise SystemExit(1)
 
-        if self.move != 5 and self.path_depth != 0:
+        if self.move_explicitly_set and self.path_depth != 0:
             self.logger.error("'--move' and '--path-depth' cannot be used at the same time.")
             raise SystemExit(1)
 

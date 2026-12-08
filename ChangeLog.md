@@ -1,3 +1,27 @@
+### 2026/12/08 - v3.0#beta.02
+
+#### Improvements
+* Added auto-enumeration of GET/POST parameters when no `*` injection marker is present, matching sqlmap-style behavior. The scanner now automatically iterates over all query and POST parameters for testing.
+
+* Added backslash (`\`) variants of all Windows path payloads in `windows.json`. Previously only forward-slash paths (e.g. `C:/Windows/win.ini`) were tested; now both `C:/Windows/win.ini` and `C:\Windows\win.ini` are included for better real-world coverage.
+
+* Fixed payload messages in `windows.json` to correctly reflect the actual slash direction used in each payload. Previously all messages showed backslash regardless of which slash the payload path used.
+
+#### Bug Fixes
+* Fixed `Finding.type` shadowing Python's built-in `type()`. Renamed to `Finding.technique_type` across all modules.
+
+* Removed dead code: no-op `self.config.os_type = self.config.os_type` line in scanner.
+
+* Fixed `_xss_heuristic()` to display the correct parameter name instead of the raw injection marker.
+
+* Removed unused `from urllib.parse import urlparse` import in `base.py`.
+
+* Eliminated duplicate `_combine_injection()` from `scanner.py`; unified into a single public `combine_injection()` in `lib/techniques/base.py`.
+
+* Fixed `--move` validation logic: replaced fragile `self.move != 5` check with an explicit `move_explicitly_set` flag set from CLI argv parsing.
+
+---
+
 ### 2026/12/08 - v3.0#beta.01
 
 #### Architecture Refactoring
