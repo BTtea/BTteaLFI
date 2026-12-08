@@ -54,7 +54,7 @@ def parse_args(argv, version):
     g_test.add_argument('--prefix', type=str, default='', help='Specify prefix')
     g_test.add_argument('--suffix', type=str, default='', help='Specify suffix')
     g_test.add_argument('--technique', type=str, default='',
-                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF')
+                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
@@ -71,6 +71,9 @@ def parse_args(argv, version):
     g_test.add_argument('--st-range', type=str, metavar='MAX-MIN', default='',
                         help='Suffix truncation test range (e.g. 4096-3900). '
                              'Default: 4096-4000 for Linux, 256-100 for Windows')
+    g_test.add_argument('--phpinfo', type=str, metavar='URL', default='',
+                        help='URL of a phpinfo() page on the target for race '
+                             'condition attacks (e.g. http://target/info.php)')
     g_test.add_argument('--callback-host', type=str, metavar='HOST', default='',
                         help='Your IP/hostname reachable from the target for '
                              'out-of-band SSRF detection (e.g. 192.168.1.100)')
