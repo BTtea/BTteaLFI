@@ -61,6 +61,7 @@ class PhpFilterTechnique(BaseTechnique):
                 technique_type='php://filter wrapper',
                 payload=f'php://filter/convert.base64-encode/resource={wrapper_target}',
                 move=0,
+                extra={'wrapper_target': wrapper_target},
             )
 
         return None

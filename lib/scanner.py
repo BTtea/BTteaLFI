@@ -49,6 +49,7 @@ class ScanResult:
                 technique_type=t['Type'],
                 payload=t['Payload'],
                 move=t.get('move', 0),
+                extra=t.get('extra'),
             ))
         return result
 

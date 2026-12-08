@@ -10,21 +10,25 @@ from lib.logger import http_code_status
 class Finding:
     """A single successful LFI finding."""
 
-    def __init__(self, http_method, param_name, technique_type, payload, move=0):
+    def __init__(self, http_method, param_name, technique_type, payload, move=0, extra=None):
         self.http_method = http_method
         self.param_name = param_name
         self.technique_type = technique_type
         self.payload = payload
         self.move = move
+        self.extra = extra or {}
 
     def to_dict(self):
-        return {
+        d = {
             'HTTP_method': self.http_method,
             'Parameter_Name': self.param_name,
             'Type': self.technique_type,
             'Payload': self.payload,
             'move': self.move,
         }
+        if self.extra:
+            d['extra'] = self.extra
+        return d
 
 
 class BaseTechnique:

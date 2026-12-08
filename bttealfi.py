@@ -14,6 +14,7 @@ from lib.http_client import HTTPClient
 from lib.scanner import Scanner, ScanResult
 from lib.session import load_session, save_session, flush_session
 from lib.lfi_shell import show_findings, run_lfi_shell
+from lib.os_shell import run_os_shell
 
 
 def main(argv):
@@ -74,6 +75,9 @@ def main(argv):
 
     if result.has_findings():
         show_findings(result)
+
+        if config.os_shell:
+            run_os_shell(config, client, result)
 
         if config.lfi_shell:
             run_lfi_shell(config, client, result)

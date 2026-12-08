@@ -41,7 +41,8 @@ class HTTPClient:
     def __init__(self, config):
         self.config = config
 
-    def send_request(self, url_override=None, post_override=None):
+    def send_request(self, url_override=None, post_override=None,
+                     extra_headers=None, method_override=None):
         """Send a request and return HTTPResponse, or handle user abort.
         Returns HTTPResponse on success, 'Q' on user quit, '' on failure.
         """
@@ -49,7 +50,8 @@ class HTTPClient:
         target = cfg.target.parsed_url
         logger = cfg.logger
 
-        req = self._build_request(url_override, post_override)
+        req = self._build_request(url_override, post_override,
+                                  extra_headers, method_override)
         logger.traffic_out(f'HTTP request:\n{req}')
 
         for attempt in range(cfg.retries):
@@ -78,7 +80,8 @@ class HTTPClient:
             "and/or '--tamper option (e.g. --tamper dotslashobfuscate)'", bold=True)
         return ''
 
-    def _build_request(self, url_override=None, post_override=None):
+    def _build_request(self, url_override=None, post_override=None,
+                       extra_headers=None, method_override=None):
         cfg = self.config
         target = cfg.target.parsed_url
 
@@ -112,7 +115,8 @@ class HTTPClient:
 
         request_uri = f"{uri}?{query}" if query else uri
 
-        req = f"{cfg.method} {request_uri} HTTP/1.1\r\n"
+        method = method_override or cfg.method
+        req = f"{method} {request_uri} HTTP/1.1\r\n"
         req += f"Host: {target.netloc}\r\n"
 
         if cfg.target.cookie:
@@ -133,6 +137,10 @@ class HTTPClient:
 
         for key, value in cfg.headers.items():
             req += f"{key}: {value}\r\n"
+
+        if extra_headers:
+            for key, value in extra_headers.items():
+                req += f"{key}: {value}\r\n"
 
         if post_body:
             req += f"Content-Length: {len(post_body)}\r\n"

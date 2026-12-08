@@ -10,6 +10,9 @@ from lib.techniques.suffix_truncation import SuffixTruncationTechnique
 from lib.techniques.wrapper import WrapperTechnique
 from lib.techniques.rfi import RfiTechnique
 from lib.techniques.ssrf import SsrfTechnique
+from lib.techniques.race_condition import RaceConditionTechnique
+from lib.techniques.pearcmd import PearcmdTechnique
+from lib.techniques.php_cgi import PhpCgiTechnique
 
 TECHNIQUE_REGISTRY = {
     'AP': AbsolutePathTechnique,
@@ -19,4 +22,7 @@ TECHNIQUE_REGISTRY = {
     'WRAP': WrapperTechnique,
     'RFI': RfiTechnique,
     'SSRF': SsrfTechnique,
+    'RC': RaceConditionTechnique,
+    'PEAR': PearcmdTechnique,
+    'CGI': PhpCgiTechnique,
 }

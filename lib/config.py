@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.04'
+    VERSION = '3.0#beta.05'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -70,6 +70,7 @@ class ScanConfig:
         self.techniques = self._resolve_techniques(args.technique)
 
         # Exploitation
+        self.os_shell = args.os_shell
         self.lfi_shell = args.lfi_shell
         self.detect_prefix = args.detect_prefix
         self.detect_suffix = args.detect_suffix
@@ -240,12 +241,12 @@ class ScanConfig:
         return (high, low)
 
     def _resolve_techniques(self, technique_str):
-        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC'}
+        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'PEAR', 'CGI'}
         if not technique_str:
             techs = ['AP', 'RP']
             if self.backend_app in ('php', 'all'):
                 techs.append('PHP_F')
-            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC'])
+            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'PEAR', 'CGI'])
             return techs
 
         techs = technique_str.split(',')
@@ -253,7 +254,7 @@ class ScanConfig:
             if t not in valid:
                 self.logger.error(
                     f"Invalid technique '{t}'; "
-                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC.")
+                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, PEAR, CGI.")
                 raise SystemExit(1)
         return techs
 
