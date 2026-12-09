@@ -7,7 +7,7 @@
 
   2. **php://input (code exec)** — sends PHP code in the POST body with `hex2bin()` for safe command encoding. Only works for GET injection points (POST body is used for the PHP code).
 
-  3. **CVE-2012-1823 / CVE-2024-4577 (PHP CGI)** — constructs `data://` URIs with `hex2bin()` for each command. The CGI techniques bypass normal injection points and construct their own exploit URLs.
+  3. **CVE-2012-1823 / CVE-2024-4577 (PHP CGI)** — constructs `data://` URIs with base64-encoded PHP code for each command (URL-encodes `+`, `/`, `=` in base64 and `;` in `data://` MIME type to avoid query string parsing issues). The CGI techniques bypass normal injection points and construct their own exploit URLs.
 
   4. **data:// wrapper** — inline PHP code with base64 encoding. URL-encodes `+`, `/`, `=` in base64 to avoid parameter parsing issues.
 
@@ -19,7 +19,7 @@
 
   The os-shell logic includes automatic detection of whether php://filter is executable or read-only: it prepends `<?php echo "MARKER";; //` via iconv chain and checks if the marker appears in the response body without literal `<?php` tags.
 
-* Added pearcmd.php exploitation technique (`PEAR`): detects `pearcmd.php` at known paths (`/usr/local/lib/php/pearcmd.php`, `/usr/share/pear/pearcmd.php`), verifies it is executable (not just readable), then exploits PHP's `register_argc_argv` via query string argv splitting (`+`). Two exploitation methods are attempted in order:
+* Added pearcmd.php exploitation technique (`PEAR`): detects `pearcmd.php` at known paths (Linux: `/usr/local/lib/php/pearcmd.php`, `/usr/share/pear/pearcmd.php`; Windows/XAMPP: `C:/xampp/php/pear/pearcmd.php`, `C:/php/pear/pearcmd.php`, etc.), verifies it is executable (not just readable), then exploits PHP's `register_argc_argv` via query string argv splitting (`+`). Two exploitation methods are attempted in order:
 
   1. **config-create** (no outbound connection needed): `pear config-create /<?php%0Aecho"marker";?> /tmp/shell.php` writes a PEAR config file with PHP code embedded in the serialized root-path value. Uses `%0A` (URL-encoded newline) as the required whitespace after `<?php` — PHP URL-decodes argv elements, so `%0A` becomes `\n` which is valid whitespace. The tool tries multiple writable directories (`/tmp`, `/dev/shm`, `/var/tmp`) and verifies success by including the written file via LFI.
 

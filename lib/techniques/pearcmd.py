@@ -41,15 +41,26 @@ class PearcmdTechnique(BaseTechnique):
     technique_name = 'pearcmd'
 
     PEARCMD_PATHS = [
+        # Linux / Docker
         '/usr/local/lib/php/pearcmd.php',
         '/usr/share/pear/pearcmd.php',
+        # Windows — XAMPP
+        'C:/xampp/php/pear/pearcmd.php',
+        'D:/xampp/php/pear/pearcmd.php',
+        # Windows — common PHP installations
+        'C:/php/pear/pearcmd.php',
+        'C:/php8/pear/pearcmd.php',
     ]
 
     # Writable directories for config-create output
     CONFIG_CREATE_DIRS = [
+        # Linux
         '/tmp',
         '/dev/shm',
         '/var/tmp',
+        # Windows — XAMPP
+        'C:/xampp/tmp',
+        'C:/Windows/Temp',
     ]
 
     # Where pear install -R /tmp places downloaded files
