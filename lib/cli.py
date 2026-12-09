@@ -67,6 +67,9 @@ def parse_args(argv, version):
     g_test.add_argument('--web-root', type=str, default='',
                         help='Web document root path for webshell upload '
                              '(e.g. /var/www/html). Auto-detected if omitted')
+    g_test.add_argument('--direct-pwn', default=False, action='store_true',
+                        help='Skip webshell upload and use direct command '
+                             'execution mode (CVE-2024-2961)')
     g_test.add_argument('--lfi-shell', default=False, action='store_true',
                         help='Prompt for an interactive LFI shell')
     g_test.add_argument('--move', type=int, metavar='Number', default=5,

@@ -1298,13 +1298,19 @@ class Cve2024_2961Handler(BaseRceHandler):
         self._pwn_combos = all_combos
 
         # Phase 2: try webshell in web root (fast persistent shell)
-        if self._try_webshell_mode(all_combos):
-            return True
+        if not self.config.direct_pwn:
+            if self._try_webshell_mode(all_combos):
+                return True
 
-        # Phase 3: fall back to direct pwn mode (each command = new exploit)
-        self.logger.info(
-            'webshell failed — switching to direct command mode',
-            bold=True)
+        # Phase 3: direct pwn mode (each command = new exploit)
+        if self.config.direct_pwn:
+            self.logger.info(
+                '--direct-pwn: skipping webshell, using direct '
+                'command mode', bold=True)
+        else:
+            self.logger.info(
+                'webshell failed — switching to direct command mode',
+                bold=True)
         self.logger.info(
             'each command runs a fresh exploit (~6s per command)')
 

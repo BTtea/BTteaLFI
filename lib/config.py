@@ -72,6 +72,7 @@ class ScanConfig:
         # Exploitation
         self.os_shell = args.os_shell
         self.web_root = args.web_root
+        self.direct_pwn = args.direct_pwn
         self.lfi_shell = args.lfi_shell
         self.detect_prefix = args.detect_prefix
         self.detect_suffix = args.detect_suffix
