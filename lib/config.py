@@ -267,12 +267,12 @@ class ScanConfig:
         has_post_mark = '*' in target.post_data
         has_cookie_mark = '*' in target.cookie
 
+        has_any_param = (has_get or has_post or has_get_mark or has_post_mark)
         if self.level >= 3:
-            if not (has_get or has_post or target.cookie) and not (has_get_mark or has_post_mark or has_cookie_mark):
-                self.logger.critical(
-                    "no parameter(s) found for testing (e.g. GET parameter 'action' in 'www.site.com/index.php?action=*')")
-                raise SystemExit(1)
-        elif not (has_get or has_post) and not (has_get_mark or has_post_mark):
+            has_any_param = has_any_param or bool(target.cookie) or has_cookie_mark
+        has_parameterless_tech = 'CGI' in self.techniques
+
+        if not has_any_param and not has_parameterless_tech:
             self.logger.critical(
                 "no parameter(s) found for testing (e.g. GET parameter 'action' in 'www.site.com/index.php?action=*')")
             raise SystemExit(1)
