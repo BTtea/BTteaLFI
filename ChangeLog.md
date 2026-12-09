@@ -1,3 +1,28 @@
+### 2026/12/09 - v3.0#beta.06
+
+#### New Features
+* Added `--web-root` parameter to manually specify the web document root path for webshell upload (e.g. `/var/www/html`). Auto-detected if omitted.
+
+* Implemented three-tier CVE-2024-2961 exploitation strategy for `--os-shell`:
+  1. **Webshell to web root** — writes a PHP webshell to the detected or user-specified web root, accessed directly via HTTP (supports `file_get_contents()`-based read-only LFI). Tries `--web-root` first, then `physical_path` from error messages, then common paths (`/var/www/html`, `/var/www/public`, `/var/www`, `/usr/share/nginx/html`, `/srv/http`, `/srv/www`).
+  2. **LFI include fallback** — if direct HTTP access fails, attempts to include the webshell via the LFI vector (works when `include()` is used).
+  3. **Direct pwn mode** — if no webshell can be verified, falls back to executing each command via a fresh CVE-2024-2961 exploit. Output is redirected to `/tmp`, read back via LFI base64 filter, then cleaned up. Provides `os-shell>` prompt with per-command ~6s latency. Warns if output cannot be retrieved (blind RCE).
+
+* Multi-worker memory scanning: probes `/proc/self/maps` 20 times to discover diverse worker memory layouts (different heap addresses and libc bases across PHP-FPM workers), increasing exploit reliability.
+
+* Improved Zend MM heap candidate detection: scans larger anonymous regions for all 2 MiB-aligned segments (not just exact 2 MiB mappings), catching heap segments inside glibc `[heap]` or other large anonymous mappings.
+
+* Cached libc ELF downloads: avoids redundant `/proc/self/mem` reads when multiple workers share the same libc path.
+
+#### Improvements
+* Added `silent` parameter to `send_request()` and `_send_lfi()`: suppresses connection error warnings during exploit flows where TCP connection reset is expected behavior (worker crash after `system()` call).
+
+* Payload logging now shows `[PAYLOAD]` messages in all three `os-shell` execution modes (HTTP webshell, LFI include, direct pwn).
+
+* Changed webshell command payload log format from `[X-C: hex]` to `(header) X-C: hex` for clarity.
+
+---
+
 ### 2026/12/08 - v3.0#beta.05
 
 #### New Features

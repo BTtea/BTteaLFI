@@ -212,12 +212,12 @@ That said, this project has not fully met my expectations. There are many featur
 * ~~Add a new parameter `-r`~~ ✅ v3.0#beta.03
 * ~~Add a new parameter `--phpinfo`~~ ✅ v3.0#beta.04
 * ~~Add a key parameter `--os-shell`~~ ✅ v3.0#beta.05
-* Extensions of the `--os-shell` feature:
+* ~~Extensions of the `--os-shell` feature~~ ✅ v3.0#beta.06:
   * ~~Exploit RCE for all detected techniques~~ ✅ v3.0#beta.05
   * ~~Detect and exploit pearcmd.php~~ ✅ v3.0#beta.05
   * ~~Detect and exploit CVE-2012-1823~~ ✅ v3.0#beta.05
   * ~~Detect and exploit CVE-2024-4577~~ ✅ v3.0#beta.05
-  * ~~Detect and exploit CVE-2024-2961~~ ✅ v3.0#beta.05 (detection + charset probe; full heap exploitation pending)
+  * ~~Detect and exploit CVE-2024-2961~~ ✅ v3.0#beta.06 (full heap exploitation with three-tier strategy)
   * ~~Exploit phpinfo.php through race conditions~~ ✅ v3.0#beta.04
   * ~~Exploit Session Upload Progress via race conditions~~ ✅ v3.0#beta.04
 
