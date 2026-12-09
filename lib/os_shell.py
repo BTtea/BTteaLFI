@@ -595,7 +595,7 @@ class PhpFilterHandler(BaseRceHandler):
             return None
 
         if self._exec_mode == 'direct':
-            wrapped = (f'echo {self.prefix_marker};{cmd};'
+            wrapped = (f'echo {self.prefix_marker}\n{cmd}\n'
                        f'echo {self.suffix_marker}')
             post_param = f'9={wrapped.encode().hex()}'
         else:
