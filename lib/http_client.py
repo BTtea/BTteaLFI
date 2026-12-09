@@ -42,9 +42,12 @@ class HTTPClient:
         self.config = config
 
     def send_request(self, url_override=None, post_override=None,
-                     extra_headers=None, method_override=None):
+                     extra_headers=None, method_override=None,
+                     silent=False):
         """Send a request and return HTTPResponse, or handle user abort.
         Returns HTTPResponse on success, 'Q' on user quit, '' on failure.
+        When silent=True, connection errors are not logged (used by
+        exploit flows where connection reset is expected).
         """
         cfg = self.config
         target = cfg.target.parsed_url
@@ -72,12 +75,14 @@ class HTTPClient:
                     continue
                 return 'Q'
             except Exception:
-                logger.critical('connection timed out to the target URL. bttealfi is going to retry the request')
+                if not silent:
+                    logger.critical('connection timed out to the target URL. bttealfi is going to retry the request')
 
-        logger.warning(
-            "if the problem persists please check that the provided target URL is reachable. "
-            "In case that it is, you can try to rerun with switch '--random-agent' "
-            "and/or '--tamper option (e.g. --tamper dotslashobfuscate)'", bold=True)
+        if not silent:
+            logger.warning(
+                "if the problem persists please check that the provided target URL is reachable. "
+                "In case that it is, you can try to rerun with switch '--random-agent' "
+                "and/or '--tamper option (e.g. --tamper dotslashobfuscate)'", bold=True)
         return ''
 
     def _build_request(self, url_override=None, post_override=None,

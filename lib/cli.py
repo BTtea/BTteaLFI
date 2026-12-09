@@ -64,6 +64,9 @@ def parse_args(argv, version):
                         help='Web backend technology (php, aspx, jsp). Default: all.')
     g_test.add_argument('--os-shell', default=False, action='store_true',
                         help='Prompt for an interactive OS command shell via RCE')
+    g_test.add_argument('--web-root', type=str, default='',
+                        help='Web document root path for webshell upload '
+                             '(e.g. /var/www/html). Auto-detected if omitted')
     g_test.add_argument('--lfi-shell', default=False, action='store_true',
                         help='Prompt for an interactive LFI shell')
     g_test.add_argument('--move', type=int, metavar='Number', default=5,
