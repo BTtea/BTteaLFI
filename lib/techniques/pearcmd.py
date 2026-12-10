@@ -126,9 +126,30 @@ class PearcmdTechnique(BaseTechnique):
             http_method, param_name, callback_host)
         return result
 
+    # Keywords that appear in pearcmd.php help/usage output when it
+    # is actually *executed* by PHP (register_argc_argv = On).
+    _EXEC_KEYWORDS = (
+        'commands:',
+        'pear help',
+        'type "pear help',
+        'usage: pear',
+        'pear version',
+    )
+
+    # Patterns that indicate pearcmd.php source code is being
+    # *displayed* (read-only LFI, not executed).
+    _SOURCE_KEYWORDS = (
+        'require_once',
+        'pear_command',
+        'console/getopt',
+        'pear_config',
+        "$_server['argv']",
+        '$_server["argv"]',
+    )
+
     def _find_pearcmd(self, parts, injection_index, http_method):
         """Try known pearcmd.php paths and return the first that
-        produces pear-like output (not just file content display)."""
+        is actually executable (not just readable)."""
         for path in self._get_pearcmd_paths():
             self.logger.info(
                 f"testing pearcmd.php at '{path}'")
@@ -141,17 +162,19 @@ class PearcmdTechnique(BaseTechnique):
             if resp == '' or not resp:
                 continue
 
-            body = resp.body
-            # pearcmd.php outputs usage/help text when no valid
-            # command is given, or error messages containing "pear"
-            if any(kw in body.lower() for kw in
-                   ('commands:', 'pear help',
-                    'pearcmd', 'pear package',
-                    'pear install', 'pear config')):
+            body = resp.body.lower()
+
+            if any(kw in body for kw in self._EXEC_KEYWORDS):
                 self.logger.info(
                     f"pearcmd.php found and executable at '{path}'",
                     bold=True)
                 return path
+
+            if any(kw in body for kw in self._SOURCE_KEYWORDS):
+                self.logger.info(
+                    f"pearcmd.php exists at '{path}' but is "
+                    f"read-only (source code displayed, not executed)")
+                continue
 
         self.logger.info("pearcmd.php not found or not executable")
         return None
