@@ -126,14 +126,18 @@ class PearcmdTechnique(BaseTechnique):
             http_method, param_name, callback_host)
         return result
 
-    # Keywords that appear in pearcmd.php help/usage output when it
-    # is actually *executed* by PHP (register_argc_argv = On).
+    # Keywords that appear in pearcmd.php output when it is actually
+    # *executed* by PHP (register_argc_argv = On).
+    # Covers help output, `list` output, and `list-channels` output.
     _EXEC_KEYWORDS = (
         'commands:',
         'pear help',
         'type "pear help',
         'usage: pear',
         'pear version',
+        'installed packages',
+        'registered channels',
+        'pear.php.net',
     )
 
     # Patterns that indicate pearcmd.php source code is being
@@ -156,7 +160,7 @@ class PearcmdTechnique(BaseTechnique):
 
             if http_method == 'POST':
                 resp = self._send_pearcmd_request(
-                    path, '+help', parts, injection_index,
+                    path, '+list-channels', parts, injection_index,
                     http_method)
             else:
                 resp, _ = self._inject_payload(
