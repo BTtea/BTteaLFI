@@ -467,14 +467,28 @@ class PearcmdHandler(BaseRceHandler):
 
         resp = self._send_pearcmd(argv_part)
         if resp == 'Q' or resp is None:
+            self.logger.debug(
+                "pearcmd config-create request returned no response")
             return False
+
+        if resp.body:
+            self.logger.debug(
+                f"pearcmd config-create response: "
+                f"{resp.body[:500]}")
 
         # Test by executing a command
         test_marker = random_string()
         output = self.execute(f'echo {test_marker}')
         if output is None:
+            self.logger.debug(
+                f"webshell at '{self._shell_path}' did not "
+                f"return expected output")
             return False
-        return test_marker in output
+        if test_marker not in output:
+            self.logger.debug(
+                f"webshell echo test failed, got: {output[:300]}")
+            return False
+        return True
 
     def execute(self, cmd):
         if not self._shell_path:
@@ -504,6 +518,7 @@ class PearcmdHandler(BaseRceHandler):
                 test_case += '&' + argv_part
             else:
                 test_case += '?' + argv_part
+            self.logger.payload(test_case)
             return self.client.send_request(url_override=test_case)
         else:
             target = cfg.target.parsed_url
@@ -514,6 +529,7 @@ class PearcmdHandler(BaseRceHandler):
             else:
                 url = (f'{target.protocol}://{target.netloc}'
                        f'{target.uri}?{argv_part}')
+            self.logger.payload(test_case)
             return self.client.send_request(
                 url_override=url, post_override=test_case)
 
