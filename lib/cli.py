@@ -58,6 +58,8 @@ def parse_args(argv, version):
                         help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
+    g_test.add_argument('--race-count', type=int, default=400,
+                        help='Max race condition attempts for RC/SUP techniques. Default: 400')
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
                         help='File type detection level. Default: 1')
     g_test.add_argument('--backend-app', type=str,

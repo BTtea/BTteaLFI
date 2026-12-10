@@ -68,6 +68,7 @@ class ScanConfig:
 
         # Techniques to test
         self.techniques = self._resolve_techniques(args.technique)
+        self.race_count = args.race_count
 
         # Exploitation
         self.os_shell = args.os_shell
