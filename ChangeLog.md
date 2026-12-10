@@ -1,3 +1,21 @@
+### 2026/12/10 - v3.0#beta.08
+
+#### Improvements
+* **pearcmd.php config-create payloads now use `<?=` short echo tags** instead of `<?php%0A`: PHP's `$_SERVER['argv']` in web mode does NOT URL-decode `%0A`, so `<?php%0Aecho` caused a syntax error when the config file was included. The `<?=` short tag needs no whitespace after the opening tag, solving this issue across all PHP versions (5.4+).
+
+* **pearcmd.php POST detection now uses multi-probe commands** (`list-channels`, `list`, `config-show`): `help` outputs to stderr (empty response body), and a single probe command could be individually disabled. Multiple probes with universal keywords (`installed packages`, `registered channels`, `php_dir`, `bin_dir`) ensure reliable detection.
+
+* **Callback IP selection now prefers non-gateway addresses**: IPs ending in `.1` (often virtual bridge/gateway IPs from VMware, VirtualBox, WSL) are deprioritized in the selection menu. When multiple non-gateway IPs are detected, a warning is shown.
+
+* **RFI technique type labels shortened** from `remote file inclusion` to `RFI`, `RFI (no exec)`, `RFI (fetch only)`.
+
+* **pearcmd os-shell now logs payload and debug output**: `_send_pearcmd` logs the actual HTTP payload (visible with `-v 3`), and `setup()` logs debug messages when config-create or webshell verification fails, making it possible to diagnose os-shell establishment failures.
+
+#### Bug Fixes
+* Fixed `get_local_ips()` on Linux/Kali returning only `127.0.1.1` (from `/etc/hosts`): added `ip -4 addr` / `ifconfig` command parsing and `netifaces` support as primary methods, with `socket.getaddrinfo` as fallback. All `127.x.x.x` addresses are now filtered.
+
+---
+
 ### 2026/12/10 - v3.0#beta.07
 
 #### New Features
