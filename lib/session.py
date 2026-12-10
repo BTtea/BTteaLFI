@@ -3,6 +3,7 @@
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
+import hashlib
 import json
 import os
 
@@ -10,27 +11,45 @@ import os
 SAVES_DIR = '.saves'
 
 
-def get_session_path(domain):
-    return os.path.join(SAVES_DIR, domain, f'{domain}.json')
+def session_key(target):
+    """Build a unique key from domain + path + parameter names."""
+    parsed = target.parsed_url
+    parts = [parsed.domain, parsed.uri]
+    parts.extend(sorted(target.get_query_params().keys()))
+    parts.extend(
+        f'POST:{k}' for k in sorted(target.get_post_params().keys()))
+    digest = hashlib.md5('|'.join(parts).encode()).hexdigest()[:10]
+    return parsed.domain, digest
 
 
-def load_session(domain):
-    path = get_session_path(domain)
+def get_session_path(domain, digest):
+    return os.path.join(SAVES_DIR, domain, f'{digest}.json')
+
+
+def load_session(domain, digest):
+    path = get_session_path(domain, digest)
     if os.path.isfile(path):
         with open(path, 'r', encoding='utf-8') as f:
             return json.load(f)
     return None
 
 
-def save_session(domain, result):
+def save_session(domain, digest, result):
     dir_path = os.path.join(SAVES_DIR, domain)
     os.makedirs(dir_path, exist_ok=True)
-    path = get_session_path(domain)
+    path = get_session_path(domain, digest)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=4)
 
 
-def flush_session(domain):
-    path = get_session_path(domain)
-    if os.path.isfile(path):
-        os.remove(path)
+def flush_session(domain, digest=None):
+    if digest:
+        path = get_session_path(domain, digest)
+        if os.path.isfile(path):
+            os.remove(path)
+    else:
+        dir_path = os.path.join(SAVES_DIR, domain)
+        if os.path.isdir(dir_path):
+            for f in os.listdir(dir_path):
+                if f.endswith('.json'):
+                    os.remove(os.path.join(dir_path, f))
