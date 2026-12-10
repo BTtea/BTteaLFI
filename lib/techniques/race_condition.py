@@ -274,6 +274,12 @@ class RaceConditionTechnique(BaseTechnique):
         session_id = 'bttealfi' + random_string()
         session_file = f'{session_save_path}/sess_{session_id}'
 
+        extra = {
+            'session_save_path': session_save_path,
+            'progress_name': progress_name,
+            'cleanup_on': cleanup_on,
+        }
+
         self.logger.debug(f"session file target: {session_file}")
 
         if not cleanup_on:
@@ -283,7 +289,8 @@ class RaceConditionTechnique(BaseTechnique):
             return self._session_no_race(
                 cfg, session_id, session_file,
                 progress_name, php_code,
-                parts, idx, http_method, param_name, marker)
+                parts, idx, http_method, param_name, marker,
+                extra)
 
         target = cfg.target.parsed_url
         boundary = f'BTteaLFI{random_string()}'
@@ -319,7 +326,7 @@ class RaceConditionTechnique(BaseTechnique):
             result = self._session_race_attempt(
                 target, upload_headers.encode(), upload_body_bytes,
                 session_file, parts, idx,
-                http_method, param_name, marker)
+                http_method, param_name, marker, extra)
             if result == 'Q':
                 return 'Q'
             if isinstance(result, Finding):
@@ -337,7 +344,8 @@ class RaceConditionTechnique(BaseTechnique):
 
     def _session_no_race(self, cfg, session_id, session_file,
                          progress_name, php_code,
-                         parts, idx, http_method, param_name, marker):
+                         parts, idx, http_method, param_name, marker,
+                         extra=None):
         """When cleanup is Off, just send the upload and then include."""
         target = cfg.target.parsed_url
         boundary = f'BTteaLFI{random_string()}'
@@ -391,12 +399,14 @@ class RaceConditionTechnique(BaseTechnique):
                 technique_type='session upload progress (no cleanup)',
                 payload=session_file,
                 move=0,
+                extra=extra,
             )
         return None
 
     def _session_race_attempt(self, target, header_bytes, body_bytes,
                                session_file, parts, idx,
-                               http_method, param_name, marker):
+                               http_method, param_name, marker,
+                               extra=None):
         upload_started = threading.Event()
         upload_done = threading.Event()
 
@@ -441,7 +451,7 @@ class RaceConditionTechnique(BaseTechnique):
             result = self._parallel_lfi(
                 session_file, parts, idx, http_method,
                 param_name, marker, self.SESSION_LFI_THREADS,
-                'session upload progress race')
+                'session upload progress race', extra=extra)
         except KeyboardInterrupt:
             result = 'Q'
 
@@ -452,7 +462,8 @@ class RaceConditionTechnique(BaseTechnique):
     # Parallel LFI helper
     # ------------------------------------------------------------------
     def _parallel_lfi(self, payload, parts, idx, http_method,
-                      param_name, marker, thread_count, technique_type):
+                      param_name, marker, thread_count, technique_type,
+                      extra=None):
         """Fire *thread_count* LFI requests in parallel.
 
         Returns a Finding if any thread sees the marker, 'Q' on
@@ -478,6 +489,7 @@ class RaceConditionTechnique(BaseTechnique):
                         technique_type=technique_type,
                         payload=payload,
                         move=0,
+                        extra=extra,
                     )
                     found.set()
             except Exception:
