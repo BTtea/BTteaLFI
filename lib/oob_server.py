@@ -100,10 +100,16 @@ def resolve_callback_host(cfg, logger):
     if answer == 'N':
         return None
 
-    ips = get_local_ips()
+    ips = _sort_ips(get_local_ips())
     if not ips:
         logger.warning("no local LAN IP addresses found, skipping test")
         return None
+
+    non_gw = [ip for ip in ips if not ip.endswith('.1')]
+    if len(non_gw) > 1:
+        logger.warning(
+            f"multiple LAN IPs detected, auto-selecting "
+            f"the first one: {ips[0]}")
 
     if len(ips) == 1:
         logger.info(f"using local IP {ips[0]} for callback")
@@ -154,6 +160,20 @@ def start_oob_server(cfg, logger, response_body='ok', timeout=5):
                 pass
         logger.warning("failed to start callback listener, skipping test")
         return None
+
+
+def _sort_ips(ips):
+    """Sort IPs so that likely real LAN addresses come first.
+
+    IPs ending in ``.1`` are often virtual bridge/gateway addresses
+    (e.g. 192.168.195.1 from VMware/VirtualBox).  Move non-.1 IPs
+    to the front so the default selection is more likely correct.
+    """
+    non_gateway = [ip for ip in ips if not ip.endswith('.1')]
+    gateway = [ip for ip in ips if ip.endswith('.1')]
+    if non_gateway:
+        return non_gateway + gateway
+    return ips
 
 
 def get_local_ips():
