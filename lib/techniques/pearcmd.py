@@ -154,8 +154,13 @@ class PearcmdTechnique(BaseTechnique):
             self.logger.info(
                 f"testing pearcmd.php at '{path}'")
 
-            resp, _ = self._inject_payload(
-                path, injection_index, parts, http_method)
+            if http_method == 'POST':
+                resp = self._send_pearcmd_request(
+                    path, '+help', parts, injection_index,
+                    http_method)
+            else:
+                resp, _ = self._inject_payload(
+                    path, injection_index, parts, http_method)
 
             if resp == 'Q':
                 return 'Q'
