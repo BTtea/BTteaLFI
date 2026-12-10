@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.06
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.07
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -67,6 +67,10 @@ Testing:
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
+  --os-shell            Prompt for an interactive OS command shell via RCE
+  --web-root WEB_ROOT   Web document root path for webshell upload (e.g. /var/www/html).
+                        Auto-detected if omitted
+  --direct-pwn          Skip webshell upload and use direct command execution mode (CVE-2024-2961)
   --lfi-shell           Prompt for an interactive LFI shell
   --move Number         Number of path traversal levels, default is 5
   --path-depth Number   Traversal range for testing LFI path depth, default is 0
@@ -91,7 +95,10 @@ Detection:
 Output / Session:
   --batch               Never ask for user input, use the default behavior
   --answer ANSWER       Set predefined answers (e.g. "quit=N,follow=N")
-  --flush-session       Flush session files for current target
+  --flush-session       Flush all session files for current domain
+  --flush-current-session
+                        Flush the session file for the current URL path and parameters only
+  --fresh-queries       Run scan without loading or saving session data
 
 Miscellaneous:
   --os OS type          Specify the backend operating system
@@ -109,9 +116,17 @@ Miscellaneous:
 
     `python bttealfi.py -u "http://target/vuln.php" --data '{"page":"*"}' --batch`
 
-* Clear successful injection records
+* Clear all session records for the target domain
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --batch --flush-session`
+
+* Clear only the session record for the current URL path and parameters
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch --flush-current-session`
+
+* Run a scan without loading or saving session data (like sqlmap's `--fresh-queries`)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch --fresh-queries`
 
 * You can add the `-v` parameter to set the verbosity level of messages [0-6]
 
@@ -184,6 +199,18 @@ Miscellaneous:
 * Test PHP CGI argument injection (CVE-2012-1823 / CVE-2024-4577)
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --technique CGI --batch`
+
+* Interactive OS command shell via RCE
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --os-shell --batch`
+
+  Specify the web document root path for webshell upload:
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --os-shell --web-root /var/www/html --batch`
+
+* Skip webshell upload and use direct command execution mode (CVE-2024-2961)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --os-shell --direct-pwn --batch`
 
 # Some demo screenshots
 #### Using debug parameters

@@ -3,20 +3,33 @@
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
-from argparse import ArgumentParser, SUPPRESS
+from argparse import ArgumentParser, RawDescriptionHelpFormatter, SUPPRESS
 from lib.logger import ANSIColors
 
 
+def _logo_text(version, url):
+    return (
+        f'\n'
+        f'     / ┳┓┏┳┓     ┓ ┏┓┳  v{version}\n'
+        f'    /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃\n'
+        f' . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  {url}\n'
+    )
+
+
 def show_logo(version, url):
+    c = ANSIColors
     print()
-    print(f'     /{ANSIColors.INFO} ┳┓┏┳┓     ┓ ┏┓┳{ANSIColors.RESET}  v{version}')
-    print(f'    / {ANSIColors.INFO} ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃{ANSIColors.RESET}')
-    print(f' . /  {ANSIColors.INFO} ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻{ANSIColors.RESET}  {url}')
+    print(f'     /{c.INFO} ┳┓┏┳┓     ┓ ┏┓┳{c.RESET}  v{version}')
+    print(f'    / {c.INFO} ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃{c.RESET}')
+    print(f' . /  {c.INFO} ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻{c.RESET}  {url}')
     print()
 
 
-def parse_args(argv, version):
-    parser = ArgumentParser(prog=argv[0], usage=SUPPRESS)
+def parse_args(argv, version, url):
+    parser = ArgumentParser(
+        prog=argv[0], usage=SUPPRESS,
+        description=_logo_text(version, url),
+        formatter_class=RawDescriptionHelpFormatter)
 
     # Target
     g_target = parser.add_argument_group('Target')
