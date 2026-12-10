@@ -157,14 +157,68 @@ def start_oob_server(cfg, logger, response_body='ok', timeout=5):
 
 
 def get_local_ips():
-    """Return a list of non-loopback IPv4 addresses on this machine."""
+    """Return a list of non-loopback IPv4 addresses on this machine.
+
+    Uses multiple methods for cross-platform reliability:
+    1. ``netifaces`` (if available) — most accurate on Linux
+    2. ``ip -4 addr`` / ``ifconfig`` fallback on Linux/macOS
+    3. ``socket.getaddrinfo`` fallback for Windows
+    """
     ips = []
+
+    # Method 1: netifaces (pip install netifaces)
+    try:
+        import netifaces
+        for iface in netifaces.interfaces():
+            addrs = netifaces.ifaddresses(iface).get(netifaces.AF_INET, [])
+            for addr in addrs:
+                ip = addr.get('addr', '')
+                if ip and not ip.startswith('127.') and ip not in ips:
+                    ips.append(ip)
+        if ips:
+            return ips
+    except ImportError:
+        pass
+
+    # Method 2: parse ip/ifconfig output (Linux/macOS)
+    import platform
+    if platform.system() != 'Windows':
+        ips = _get_ips_from_cmd()
+        if ips:
+            return ips
+
+    # Method 3: socket.getaddrinfo (works well on Windows)
     try:
         for info in socket.getaddrinfo(
                 socket.gethostname(), None, socket.AF_INET):
             ip = info[4][0]
-            if ip != '127.0.0.1' and ip not in ips:
+            if not ip.startswith('127.') and ip not in ips:
                 ips.append(ip)
     except socket.gaierror:
         pass
+
+    return ips
+
+
+def _get_ips_from_cmd():
+    """Parse network interface IPs from system commands."""
+    import re
+    import subprocess
+    ips = []
+
+    for cmd in (['ip', '-4', '-o', 'addr', 'show'],
+                ['ifconfig']):
+        try:
+            out = subprocess.check_output(
+                cmd, stderr=subprocess.DEVNULL, timeout=5
+            ).decode(errors='ignore')
+        except (FileNotFoundError, subprocess.SubprocessError):
+            continue
+
+        for ip in re.findall(r'inet\s+(\d+\.\d+\.\d+\.\d+)', out):
+            if not ip.startswith('127.') and ip not in ips:
+                ips.append(ip)
+        if ips:
+            return ips
+
     return ips
