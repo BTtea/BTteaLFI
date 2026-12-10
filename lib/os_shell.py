@@ -472,11 +472,6 @@ class PearcmdHandler(BaseRceHandler):
                 "pearcmd config-create request returned no response")
             return False
 
-        if resp.body:
-            self.logger.debug(
-                f"pearcmd config-create response: "
-                f"{resp.body[:500]}")
-
         # Test by executing a command
         test_marker = random_string()
         output = self.execute(f'echo {test_marker}')
@@ -484,6 +479,9 @@ class PearcmdHandler(BaseRceHandler):
             self.logger.debug(
                 f"webshell at '{self._shell_path}' did not "
                 f"return expected output")
+            if resp.body:
+                self.logger.debug(
+                    f"config-create response: {resp.body[:300]}")
             return False
         if test_marker not in output:
             self.logger.debug(
