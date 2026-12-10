@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.06`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.07`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 

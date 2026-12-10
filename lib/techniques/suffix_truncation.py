@@ -127,7 +127,7 @@ class SuffixTruncationTechnique(BaseTechnique):
                 return Finding(
                     http_method=http_method,
                     param_name=param_name,
-                    technique_type='path truncation',
+                    technique_type=f'path truncation ({length} slashes)',
                     payload=padded,
                     move=0,
                 )

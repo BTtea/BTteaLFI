@@ -1,3 +1,34 @@
+### 2026/12/10 - v3.0#beta.07
+
+#### New Features
+* Added `--direct-pwn` parameter to skip webshell upload phase and go straight to direct command execution mode (CVE-2024-2961). Useful when the web document root is unknown or unwritable.
+
+* Added `--flush-current-session` parameter to flush only the session file for the current URL path and parameters, while keeping other sessions for the same domain intact.
+
+* Added `--fresh-queries` parameter (sqlmap-compatible) to run a scan without loading or saving any session data.
+
+#### Improvements
+* **Session key now includes URL path and parameter names**: previously, session data was cached per domain only, so testing different parameters or paths on the same host would load stale cached results instead of re-scanning. Now each unique combination of domain + path + GET/POST parameter names gets its own session file. This matches sqlmap-style behavior where each injection target is tracked independently.
+
+* **`--flush-session` now clears all sessions for the domain**, not just the current one. Use `--flush-current-session` for per-target-specific flush.
+
+* **Three-tier eval iconv chain architecture** (CVE-2024-2961 `--os-shell`): the iconv chain now only carries the shortest possible PHP code `<?php eval($_POST[N]);?>` (N = random 100–999). Exec logic, output markers, and the actual command are all sent via POST — two randomly-keyed parameters per request:
+  - `POST[N]` = PHP code with `chr()`-based output markers (completely quote-free, immune to `magic_quotes`)
+  - `POST[M]` = hex-encoded shell command (M = random 100–999, different from N)
+
+  This design solves multiple problems: iconv chain length limits on Windows PHP, `magic_quotes` stripping quotes from POST data, and OS-specific shell syntax differences.
+
+* **Path truncation findings now record the slash count** in the Type field (e.g. `path truncation (256 slashes)`) instead of a generic `path truncation`.
+
+* **pearcmd.php detection improvements**:
+  - Paths are now filtered by detected OS — Linux paths (`/usr/local/lib/php/pearcmd.php`) are skipped on Windows targets and vice versa.
+  - Detection now distinguishes between executable pearcmd (help/usage output) and read-only pearcmd (PHP source code displayed). Previously, broad keyword matching (e.g. bare `install`) caused false positives.
+
+#### Bug Fixes
+* Fixed pearcmd.php false positive on Windows targets: the detection keyword `install` was too broad and matched unrelated response content, causing the tool to incorrectly report pearcmd.php as found and executable at Linux paths on Windows targets.
+
+---
+
 ### 2026/12/09 - v3.0#beta.06
 
 #### New Features

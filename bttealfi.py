@@ -12,7 +12,7 @@ from lib.cli import parse_args, show_logo
 from lib.config import ScanConfig
 from lib.http_client import HTTPClient
 from lib.scanner import Scanner, ScanResult
-from lib.session import load_session, save_session, flush_session
+from lib.session import session_key, load_session, save_session, flush_session
 from lib.lfi_shell import show_findings, run_lfi_shell
 from lib.os_shell import run_os_shell
 
@@ -54,14 +54,20 @@ def main(argv):
     if initial_response.status_code != 200:
         config.logger.debug(f'got the http code {initial_response.status_code}')
 
-    domain = config.target.parsed_url.domain
+    domain, digest = session_key(config.target)
 
     # Handle session flush
     if config.flush_session:
         flush_session(domain)
+    elif config.flush_current_session:
+        flush_session(domain, digest)
 
     # Check for existing session
-    cached = load_session(domain)
+    if config.fresh_queries:
+        cached = None
+    else:
+        cached = load_session(domain, digest)
+
     if cached:
         result = ScanResult.from_dict(cached)
     else:
@@ -70,8 +76,8 @@ def main(argv):
 
         result = scanner.run_scan()
 
-        if result.has_findings():
-            save_session(domain, result.to_dict())
+        if result.has_findings() and not config.fresh_queries:
+            save_session(domain, digest, result.to_dict())
 
     if result.has_findings():
         show_findings(result)
@@ -83,7 +89,7 @@ def main(argv):
             run_lfi_shell(config, client, result)
 
         save_path = os.path.normpath(
-            os.path.join(os.getcwd(), '.saves', domain, f'{domain}.json'))
+            os.path.join(os.getcwd(), '.saves', domain, f'{digest}.json'))
         print()
         config.logger.info(f"fetched data logged to text files under '{save_path}'")
     else:

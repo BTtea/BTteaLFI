@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.06'
+    VERSION = '3.0#beta.07'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -82,6 +82,8 @@ class ScanConfig:
         self.batch = args.batch
         self.answers = args.answer.split(',') if args.answer else []
         self.flush_session = args.flush_session
+        self.flush_current_session = args.flush_current_session
+        self.fresh_queries = args.fresh_queries
 
         # Parameter selection
         self.specify_params = [p for p in args.p.split(',') if p]

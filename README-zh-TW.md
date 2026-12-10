@@ -1,7 +1,7 @@
 本專案採用 GNU 通用公共授權 v2.0 (GPLv2) 授權。
 詳情請參閱"LICENSE.txt"文件。
 
-當前版本為 `v3.0#beta.06`，有關更新日誌，請參閱 `ChangeLog.md`。
+當前版本為 `v3.0#beta.07`，有關更新日誌，請參閱 `ChangeLog.md`。
 
 <div align="center">
 

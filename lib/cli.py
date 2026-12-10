@@ -109,7 +109,11 @@ def parse_args(argv, version):
     g_session.add_argument('--answer', type=str, default='',
                            help='Set predefined answers (e.g. "quit=N,follow=N")')
     g_session.add_argument('--flush-session', default=False, action='store_true',
-                           help='Flush session files for current target')
+                           help='Flush all session files for current domain')
+    g_session.add_argument('--flush-current-session', default=False, action='store_true',
+                           help='Flush the session file for the current URL path and parameters only')
+    g_session.add_argument('--fresh-queries', default=False, action='store_true',
+                           help='Run scan without loading or saving session data')
 
     # Miscellaneous
     g_misc = parser.add_argument_group('Miscellaneous')
