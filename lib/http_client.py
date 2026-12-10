@@ -40,6 +40,7 @@ class HTTPClient:
 
     def __init__(self, config):
         self.config = config
+        self._reachability_warned = False
 
     def send_request(self, url_override=None, post_override=None,
                      extra_headers=None, method_override=None,
@@ -78,7 +79,8 @@ class HTTPClient:
                 if not silent:
                     logger.critical('connection timed out to the target URL. bttealfi is going to retry the request')
 
-        if not silent:
+        if not silent and not self._reachability_warned:
+            self._reachability_warned = True
             logger.warning(
                 "if the problem persists please check that the provided target URL is reachable. "
                 "In case that it is, you can try to rerun with switch '--random-agent' "
