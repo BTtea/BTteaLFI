@@ -22,10 +22,10 @@ def main(argv):
         print(f"usage: {argv[0]} [-h | --help]")
         return
 
-    args = parse_args(argv, ScanConfig.VERSION)
-
     if '--version' not in argv:
         show_logo(ScanConfig.VERSION, ScanConfig.GITHUB_URL)
+
+    args = parse_args(argv, ScanConfig.VERSION)
 
     print("[!] legal disclaimer: Usage of bttealfi for attacking targets without "
           "prior mutual consent is illegal. It is the end user's responsibility to "
