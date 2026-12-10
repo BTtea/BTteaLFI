@@ -173,42 +173,18 @@ class PearcmdTechnique(BaseTechnique):
             self.logger.info(
                 f"testing pearcmd.php at '{path}'")
 
-            if http_method == 'POST':
-                found = self._probe_pearcmd_post(
-                    path, parts, injection_index, http_method)
-                if found == 'Q':
-                    return 'Q'
-                if found:
-                    return path
-                continue
-
-            resp, _ = self._inject_payload(
-                path, injection_index, parts, http_method)
-
-            if resp == 'Q':
+            found = self._probe_pearcmd(
+                path, parts, injection_index, http_method)
+            if found == 'Q':
                 return 'Q'
-            if resp == '' or not resp:
-                continue
-
-            body = resp.body.lower()
-
-            if any(kw in body for kw in self._EXEC_KEYWORDS):
-                self.logger.info(
-                    f"pearcmd.php found and executable at '{path}'",
-                    bold=True)
+            if found:
                 return path
-
-            if any(kw in body for kw in self._SOURCE_KEYWORDS):
-                self.logger.info(
-                    f"pearcmd.php exists at '{path}' but is "
-                    f"read-only (source code displayed, not executed)")
-                continue
 
         self.logger.info("pearcmd.php not found or not executable")
 
-    def _probe_pearcmd_post(self, path, parts, injection_index,
-                            http_method):
-        """Try multiple probe commands to detect pearcmd via POST.
+    def _probe_pearcmd(self, path, parts, injection_index,
+                       http_method):
+        """Try multiple probe commands to detect pearcmd.
 
         Returns ``True`` if executable, ``'Q'`` on quit, ``False``
         otherwise.  Each probe is a different pear sub-command so
@@ -238,7 +214,6 @@ class PearcmdTechnique(BaseTechnique):
                 return False
 
         return False
-        return None
 
     # ------------------------------------------------------------------
     # Method 1: config-create  (no outbound connection needed)
