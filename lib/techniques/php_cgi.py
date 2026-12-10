@@ -125,6 +125,7 @@ class PhpCgiTechnique(BaseTechnique):
             "checking if target runs PHP CGI (CVE-2012-1823)")
         check_url = f'{base_url}?-s'
 
+        self.logger.payload(check_url)
         resp = self.client.send_request(url_override=check_url)
         if resp == 'Q':
             return 'Q'
@@ -191,8 +192,8 @@ class PhpCgiTechnique(BaseTechnique):
         cgi_path = None
         for path in self.PHP_CGI_EXE_PATHS:
             check_url = f'{origin}{path}'
-            self.logger.debug(f"checking {check_url}")
 
+            self.logger.payload(check_url)
             resp = self.client.send_request(url_override=check_url)
             if resp == 'Q':
                 return 'Q'
