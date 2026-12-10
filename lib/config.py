@@ -245,12 +245,12 @@ class ScanConfig:
         return (high, low)
 
     def _resolve_techniques(self, technique_str):
-        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'PEAR', 'CGI'}
+        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'SUP', 'PEAR', 'CGI'}
         if not technique_str:
             techs = ['AP', 'RP']
             if self.backend_app in ('php', 'all'):
                 techs.append('PHP_F')
-            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'PEAR', 'CGI'])
+            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'SUP', 'PEAR', 'CGI'])
             return techs
 
         techs = technique_str.split(',')
@@ -258,7 +258,7 @@ class ScanConfig:
             if t not in valid:
                 self.logger.error(
                     f"Invalid technique '{t}'; "
-                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, PEAR, CGI.")
+                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI.")
                 raise SystemExit(1)
         return techs
 

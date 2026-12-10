@@ -55,7 +55,7 @@ def parse_args(argv, version):
     g_test.add_argument('--prefix', type=str, default='', help='Specify prefix')
     g_test.add_argument('--suffix', type=str, default='', help='Specify suffix')
     g_test.add_argument('--technique', type=str, default='',
-                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, PEAR, CGI')
+                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,

@@ -11,6 +11,7 @@ from lib.techniques.wrapper import WrapperTechnique
 from lib.techniques.rfi import RfiTechnique
 from lib.techniques.ssrf import SsrfTechnique
 from lib.techniques.race_condition import RaceConditionTechnique
+from lib.techniques.session_upload import SessionUploadTechnique
 from lib.techniques.pearcmd import PearcmdTechnique
 from lib.techniques.php_cgi import PhpCgiTechnique
 
@@ -23,6 +24,7 @@ TECHNIQUE_REGISTRY = {
     'RFI': RfiTechnique,
     'SSRF': SsrfTechnique,
     'RC': RaceConditionTechnique,
+    'SUP': SessionUploadTechnique,
     'PEAR': PearcmdTechnique,
     'CGI': PhpCgiTechnique,
 }
