@@ -30,7 +30,7 @@ class RaceConditionTechnique(BaseTechnique):
 
     DUMMY_FILES = 30
     DUMMY_SIZE = 5000
-    MAX_ATTEMPTS = 200
+    MAX_ATTEMPTS = 1000
     LFI_THREADS = 15
 
     def test(self, parts, injection_index, http_method, param_label=None):

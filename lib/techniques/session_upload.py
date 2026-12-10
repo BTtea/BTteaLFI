@@ -42,7 +42,7 @@ class SessionUploadTechnique(BaseTechnique):
         'C:/xampp/tmp',
     ]
 
-    MAX_ATTEMPTS = 200
+    MAX_ATTEMPTS = 1000
     LFI_THREADS = 15
     UPLOAD_SIZE = 200000
     CHUNK_SIZE = 512
