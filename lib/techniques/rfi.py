@@ -100,7 +100,7 @@ class RfiTechnique(BaseTechnique):
             return Finding(
                 http_method=http_method,
                 param_name=param_name,
-                technique_type='remote file inclusion',
+                technique_type='RFI',
                 payload=callback_url,
                 move=0,
             )
@@ -113,7 +113,7 @@ class RfiTechnique(BaseTechnique):
             return Finding(
                 http_method=http_method,
                 param_name=param_name,
-                technique_type='remote file inclusion (no exec)',
+                technique_type='RFI (no exec)',
                 payload=callback_url,
                 move=0,
             )
@@ -125,7 +125,7 @@ class RfiTechnique(BaseTechnique):
         return Finding(
             http_method=http_method,
             param_name=param_name,
-            technique_type='remote file inclusion (fetch only)',
+            technique_type='RFI (fetch only)',
             payload=callback_url,
             move=0,
         )
