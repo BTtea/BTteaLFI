@@ -1,7 +1,7 @@
 本專案採用 GNU 通用公共授權 v2.0 (GPLv2) 授權。
 詳情請參閱"LICENSE.txt"文件。
 
-當前版本為 `v3.0#beta.08`，有關更新日誌，請參閱 `ChangeLog.md`。
+當前版本為 `v3.0#beta.09`，有關更新日誌，請參閱 `ChangeLog.md`。
 
 <div align="center">
 
@@ -28,7 +28,7 @@ bttealfi 是一款開源滲透測試工具，可自動偵測並利用LFI漏洞�
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.08
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.09
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -61,9 +61,11 @@ Testing:
   --prefix PREFIX       Specify prefix
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
-                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, PEAR, CGI
+                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
+  --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
+                        Default: 200
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
@@ -187,6 +189,18 @@ Miscellaneous:
 * 條件競爭攻擊（需要 phpinfo 頁面）
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --batch`
+
+* Session Upload Progress 條件競爭（不需要 `--phpinfo`）
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique SUP --batch`
+
+  搭配 phpinfo 自動偵測 session 設定：
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique SUP --batch`
+
+* 調整 RC/SUP 技術的最大競爭次數
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --rc-count 500 --batch`
 
 * 利用 pearcmd.php（需要 PHP Docker 且 register_argc_argv=On）
 

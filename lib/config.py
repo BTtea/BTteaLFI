@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.08'
+    VERSION = '3.0#beta.09'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -68,7 +68,7 @@ class ScanConfig:
 
         # Techniques to test
         self.techniques = self._resolve_techniques(args.technique)
-        self.race_count = args.race_count
+        self.race_count = args.rc_count
 
         # Exploitation
         self.os_shell = args.os_shell

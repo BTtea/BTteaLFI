@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.08`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.09`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 
@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.08
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.09
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -61,9 +61,11 @@ Testing:
   --prefix PREFIX       Specify prefix
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
-                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, PEAR, CGI
+                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
+  --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
+                        Default: 200
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
@@ -187,6 +189,18 @@ Miscellaneous:
 * Race condition attacks (requires a phpinfo page)
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --batch`
+
+* Session upload progress race condition (works without `--phpinfo`)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique SUP --batch`
+
+  With phpinfo for auto-detecting session settings:
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique SUP --batch`
+
+* Adjust max race attempts for RC/SUP techniques
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --rc-count 500 --batch`
 
 * Exploit pearcmd.php (requires PHP Docker with register_argc_argv=On)
 

@@ -1,3 +1,29 @@
+### 2026/12/11 - v3.0#beta.09
+
+#### New Features
+* **Added `--rc-count` parameter** (renamed from `--race-count`) to control the maximum number of race condition attempts for RC/SUP techniques. Default: 200.
+
+* **Added `SUP` as an independent technique identifier** for session upload progress LFI. Previously SUP was bundled with RC; now it can be tested independently via `--technique SUP` without requiring `--phpinfo`.
+
+* **Added `--os-shell` support for phpinfo race condition** (`PhpinfoRaceHandler`): when the phpinfo race condition technique detects RCE, `--os-shell` can now exploit it by racing a dropper payload that writes a persistent webshell to disk (`/tmp`, `/dev/shm`, `/var/tmp`), then using that webshell for all subsequent commands.
+
+#### Improvements
+* **phpinfo race condition now works reliably against remote targets** (not just localhost). Key optimizations:
+  - **Offset calibration**: a preliminary request finds the byte offset of `tmp_name` in the phpinfo response; subsequent attempts read exactly to that offset instead of scanning the entire response.
+  - **Concurrent overloading**: 20 parallel phpinfo uploads (configurable via `RACE_CONCURRENCY`) put load on the server, slowing PHP output and widening the race window.
+  - **Pre-connected LFI sockets**: TCP connections for LFI requests are established before the phpinfo upload begins, eliminating handshake latency from the race window.
+  - **TCP back-pressure**: `SO_RCVBUF` set to 1024 bytes on the phpinfo socket shrinks the TCP window, causing the server to block when we stop reading — keeping PHP alive and the temp file intact.
+  - **Reduced padding**: `HEADER_PADDING` reduced from 50000 to 4000, extra headers removed, keeping the `tmp_name` offset small (~152KB) so it can be found quickly.
+  - **Reduced dummy files**: `DUMMY_FILES` reduced from 150 to 20 (PHP's `max_file_uploads` default is 20; excess files are silently dropped).
+
+* **RC and SUP techniques now distinguish between `include()` and `file_get_contents()`**: the marker `<?php echo "MARKER"; ?>` contains the literal string "MARKER" even when read as plain text, causing false positive detection of code execution. Both techniques now check whether the full PHP tag appears in the response body — if it does, the target only reads files and does not execute PHP code. When read-only is detected, the race bails out early with a clear message: `"target reads file content but does not execute PHP code (file_get_contents, not include)"`.
+
+* **SUP read-only detection now skips remaining session directories**: previously, after detecting read-only on `/tmp`, the tool continued racing all remaining session paths (`/var/lib/php/sessions`, etc.) which could take thousands of attempts. Now it immediately stops testing all directories once any path confirms the target is read-only.
+
+* **`--os-shell` dropper race success message promoted to INFO level** for phpinfo race condition, so the "won on attempt N" message is visible without debug verbosity.
+
+---
+
 ### 2026/12/10 - v3.0#beta.08
 
 #### Improvements
