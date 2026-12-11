@@ -19,6 +19,12 @@
 
 * **Cached session now restores `found_move`**: previously, loading results from cache skipped the RP scan, leaving `found_move` at 0 — causing os-shell handlers to omit path traversal. Now `found_move` is restored from cached findings.
 
+* **SUP adaptive race mode for low-latency networks**: SUP (session upload progress) and os-shell `SessionRaceHandler` now measure network RTT before starting the race. On fast networks (RTT < 10ms, e.g. direct Docker bridge), automatically switches to adaptive mode:
+  - Upload socket uses `TCP_NODELAY` + `SO_SNDBUF=1024` to prevent TCP buffering.
+  - Chunk delay increased from 5ms to 20ms to extend the upload window.
+  - 300ms warmup delay after upload starts, ensuring the session file exists before LFI fires.
+  - LFI workers loop continuously during the upload window instead of firing once and exiting.
+
 #### Bug Fixes
 * Fixed pearcmd.php not attempting path traversal when `include()` has a non-controllable prefix (e.g. `include('xxx/' . $_GET['lang'])`). Pearcmd now iterates traversal depths when probing for the pearcmd.php path.
 
@@ -33,8 +39,6 @@
 * Fixed `--path-depth` not initializing `found_move`, causing other techniques (RC, SUP, ST, os-shell) to ignore the user-specified depth when RP was skipped. Now `--path-depth N` sets `found_move = N` at startup so all techniques apply the traversal immediately.
 
 * Fixed Windows absolute paths (e.g. `C:/Windows/win.ini`) incorrectly receiving `../` traversal prefix. Drive-letter paths are already absolute and should not be prepended with traversal. Affected suffix truncation (null byte and long path) and os-shell `_lfi_path()`.
-
-* Fixed SUP (session upload progress) race condition failing on low-latency networks (e.g. direct Docker bridge). Root causes: (1) TCP stack buffered chunked upload data in bulk — added `TCP_NODELAY` and `SO_SNDBUF=1024` on the upload socket; (2) all 15 LFI threads fired once and exited before the session file was created. Now measures network RTT before starting: on fast networks (RTT < 10ms), uses adaptive mode — longer chunk delay (20ms vs 5ms), 300ms warmup delay after upload starts, and LFI workers loop continuously during the upload window instead of firing once. Applied to both SUP technique and os-shell `SessionRaceHandler`.
 
 ---
 
