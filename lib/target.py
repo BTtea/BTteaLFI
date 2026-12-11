@@ -159,11 +159,14 @@ def _flatten_json(obj, prefix=''):
 
 
 def _mark_json_value(json_str, obj, key_path):
-    """Place '*' after a specific value in a JSON string, located by key_path."""
-    from json import loads, dumps
-    import re
+    """Replace a specific value in a JSON string with '*'.
 
-    # Navigate to the target value
+    The original value is cleared so that payloads are injected
+    cleanly.  Users who need a prefix/suffix should use
+    ``--prefix`` / ``--suffix``.
+    """
+    from json import dumps
+
     keys = _parse_key_path(key_path)
     target = obj
     for k in keys[:-1]:
@@ -171,19 +174,15 @@ def _mark_json_value(json_str, obj, key_path):
     last_key = keys[-1]
     original_value = target[last_key]
 
-    # Reconstruct the JSON with '*' appended to the target value
-    target[last_key] = f'{original_value}*'
-    marked = dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    target[last_key] = '*'
+
+    if ': ' in json_str or ', ' in json_str:
+        marked = dumps(obj, ensure_ascii=False)
+    else:
+        marked = dumps(obj, ensure_ascii=False, separators=(',', ':'))
 
     # Restore original
     target[last_key] = original_value
-
-    # Match the original JSON style (spaces after : and ,)
-    if ': ' in json_str or ', ' in json_str:
-        marked = dumps(obj, ensure_ascii=False)
-        target[last_key] = f'{original_value}*'
-        marked = dumps(obj, ensure_ascii=False)
-        target[last_key] = original_value
 
     return marked
 
@@ -214,14 +213,19 @@ def _parse_query(query, sep, kv_sep):
 
 
 def _mark_param(query, target_param):
-    """Place '*' at the end of a specific parameter's value in a query string."""
+    """Place '*' as the parameter's value in a query string.
+
+    The original value is cleared so that payloads are injected
+    cleanly without the original value as a prefix.  Users who need
+    a prefix/suffix should use ``--prefix`` / ``--suffix``.
+    """
     pairs = query.split('&')
     result = []
     for pair in pairs:
         if '=' in pair:
-            key, value = pair.split('=', 1)
+            key, _value = pair.split('=', 1)
             if key == target_param:
-                result.append(f'{key}={value}*')
+                result.append(f'{key}=*')
             else:
                 result.append(pair)
         else:

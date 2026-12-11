@@ -56,7 +56,7 @@ def parse_args(argv, version):
     g_test.add_argument('--suffix', type=str, default='', help='Specify suffix')
     g_technique = parser.add_mutually_exclusive_group()
     g_technique.add_argument('--technique', type=str, default='',
-                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI')
+                        help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, GOPHER, RC, SUP, PEAR, CGI')
     g_technique.add_argument('--skip-technique', type=str, default='',
                         help='Skip specified testing techniques (e.g. --skip-technique AP,ST)')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',

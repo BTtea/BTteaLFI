@@ -262,7 +262,7 @@ class ScanConfig:
         return (high, low)
 
     def _resolve_techniques(self, technique_str, skip_str=''):
-        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'SUP', 'PEAR', 'CGI'}
+        valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'GOPHER', 'RC', 'SUP', 'PEAR', 'CGI'}
 
         skip_set = set()
         if skip_str:
@@ -271,7 +271,7 @@ class ScanConfig:
                 if t not in valid:
                     self.logger.error(
                         f"Invalid technique '{t}' in --skip-technique; "
-                        f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI.")
+                        f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, GOPHER, RC, SUP, PEAR, CGI.")
                     raise SystemExit(1)
                 skip_set.add(t)
 
@@ -279,14 +279,14 @@ class ScanConfig:
             techs = ['AP', 'RP']
             if self.backend_app in ('php', 'all'):
                 techs.append('PHP_F')
-            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'SUP', 'PEAR', 'CGI'])
+            techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'GOPHER', 'RC', 'SUP', 'PEAR', 'CGI'])
         else:
             techs = technique_str.split(',')
             for t in techs:
                 if t not in valid:
                     self.logger.error(
                         f"Invalid technique '{t}'; "
-                        f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI.")
+                        f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, GOPHER, RC, SUP, PEAR, CGI.")
                     raise SystemExit(1)
 
         if skip_set:

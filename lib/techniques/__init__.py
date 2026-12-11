@@ -14,6 +14,7 @@ from lib.techniques.race_condition import RaceConditionTechnique
 from lib.techniques.session_upload import SessionUploadTechnique
 from lib.techniques.pearcmd import PearcmdTechnique
 from lib.techniques.php_cgi import PhpCgiTechnique
+from lib.techniques.gopher import GopherTechnique
 
 TECHNIQUE_REGISTRY = {
     'AP': AbsolutePathTechnique,
@@ -23,6 +24,7 @@ TECHNIQUE_REGISTRY = {
     'WRAP': WrapperTechnique,
     'RFI': RfiTechnique,
     'SSRF': SsrfTechnique,
+    'GOPHER': GopherTechnique,
     'RC': RaceConditionTechnique,
     'SUP': SessionUploadTechnique,
     'PEAR': PearcmdTechnique,
