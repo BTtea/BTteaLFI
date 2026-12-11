@@ -316,6 +316,13 @@ class SessionUploadTechnique(BaseTechnique):
                 conn = socket.create_connection(
                     (target.domain, target.port),
                     timeout=self.config.timeout + 10)
+                conn.setsockopt(socket.IPPROTO_TCP,
+                                socket.TCP_NODELAY, 1)
+                try:
+                    conn.setsockopt(socket.SOL_SOCKET,
+                                    socket.SO_SNDBUF, 1024)
+                except OSError:
+                    pass
                 if target.protocol == 'https':
                     conn = SSL_CONTEXT.wrap_socket(
                         conn, server_hostname=target.domain)

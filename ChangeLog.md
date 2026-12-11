@@ -34,6 +34,8 @@
 
 * Fixed Windows absolute paths (e.g. `C:/Windows/win.ini`) incorrectly receiving `../` traversal prefix. Drive-letter paths are already absolute and should not be prepended with traversal. Affected suffix truncation (null byte and long path) and os-shell `_lfi_path()`.
 
+* Fixed SUP (session upload progress) race condition failing on low-latency networks (e.g. direct Docker bridge). The TCP stack would buffer and send chunked upload data in bulk, causing PHP to process and clean up the session file before LFI threads could include it. Added `TCP_NODELAY` and reduced `SO_SNDBUF` on the upload socket to enforce per-chunk delivery and widen the race window.
+
 ---
 
 ### 2026/12/11 - v3.0#beta.09
