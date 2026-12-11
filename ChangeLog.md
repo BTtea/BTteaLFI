@@ -32,6 +32,8 @@
 
 * Fixed `--path-depth` not initializing `found_move`, causing other techniques (RC, SUP, ST, os-shell) to ignore the user-specified depth when RP was skipped. Now `--path-depth N` sets `found_move = N` at startup so all techniques apply the traversal immediately.
 
+* Fixed Windows absolute paths (e.g. `C:/Windows/win.ini`) incorrectly receiving `../` traversal prefix. Drive-letter paths are already absolute and should not be prepended with traversal. Affected suffix truncation (null byte and long path) and os-shell `_lfi_path()`.
+
 ---
 
 ### 2026/12/11 - v3.0#beta.09

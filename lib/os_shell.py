@@ -209,9 +209,12 @@ class BaseRceHandler:
         self.suffix_marker = random_string()
 
     def _lfi_path(self, abs_path):
-        """Prepend ``../`` traversal to an absolute path if needed."""
+        """Prepend ``../`` traversal to an absolute path if needed.
+
+        Skips traversal for Windows drive-letter paths (e.g. ``C:/...``).
+        """
         depth = self.config.found_move
-        if depth:
+        if depth and not (len(abs_path) >= 2 and abs_path[1] == ':'):
             return '../' * depth + abs_path.lstrip('/')
         return abs_path
 

@@ -3,9 +3,13 @@
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
+import re
+
 from lib.techniques.base import BaseTechnique, Finding
 from lib.payloads import load_payloads
 from lib.logger import ask_question
+
+_DRIVE_RE = re.compile(r'^[A-Za-z]:')
 
 
 class SuffixTruncationTechnique(BaseTechnique):
@@ -64,6 +68,8 @@ class SuffixTruncationTechnique(BaseTechnique):
 
     def _test_null_byte(self, entry, idx, parts, http_method, param_name, cfg, os_name):
         prefix = self._traversal_prefix(cfg)
+        if prefix and _DRIVE_RE.match(entry.path):
+            prefix = ''
         base = prefix + entry.path.lstrip('/') if prefix else entry.path
         null_payload = base + '%00'
         msg = f"testing null byte truncation on '{entry.path}'"
@@ -109,6 +115,8 @@ class SuffixTruncationTechnique(BaseTechnique):
         self.logger.info(msg)
 
         prefix = self._traversal_prefix(cfg)
+        if prefix and _DRIVE_RE.match(entry.path):
+            prefix = ''
 
         for length in range(high, low - 1, -1):
             if os_name == 'linux':
