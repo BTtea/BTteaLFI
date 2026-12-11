@@ -34,7 +34,7 @@
 
 * Fixed Windows absolute paths (e.g. `C:/Windows/win.ini`) incorrectly receiving `../` traversal prefix. Drive-letter paths are already absolute and should not be prepended with traversal. Affected suffix truncation (null byte and long path) and os-shell `_lfi_path()`.
 
-* Fixed SUP (session upload progress) race condition failing on low-latency networks (e.g. direct Docker bridge). Root causes: (1) TCP stack buffered chunked upload data in bulk — added `TCP_NODELAY` and `SO_SNDBUF=1024` on the upload socket; (2) all 15 LFI threads fired once and exited before the session file was created. Now measures network RTT before starting: on fast networks (RTT < 10ms), uses adaptive mode — longer chunk delay (20ms vs 5ms), 300ms warmup delay after upload starts, and LFI workers loop continuously during the upload window instead of firing once.
+* Fixed SUP (session upload progress) race condition failing on low-latency networks (e.g. direct Docker bridge). Root causes: (1) TCP stack buffered chunked upload data in bulk — added `TCP_NODELAY` and `SO_SNDBUF=1024` on the upload socket; (2) all 15 LFI threads fired once and exited before the session file was created. Now measures network RTT before starting: on fast networks (RTT < 10ms), uses adaptive mode — longer chunk delay (20ms vs 5ms), 300ms warmup delay after upload starts, and LFI workers loop continuously during the upload window instead of firing once. Applied to both SUP technique and os-shell `SessionRaceHandler`.
 
 ---
 
