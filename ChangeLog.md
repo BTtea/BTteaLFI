@@ -1,3 +1,24 @@
+### 2026/12/12 - v3.0#beta.11
+
+#### New Features
+* **Added `GOPHER` technique** for detecting `gopher://` wrapper support via out-of-band callback. Sends a valid HTTP GET request encoded inside the gopher URI (`gopher://host:port/_<url-encoded HTTP GET>`) so the HTTP-based OOB server can receive and validate it. Registered as an independent technique — can be tested via `--technique GOPHER` or skipped via `--skip-technique GOPHER`. Included in the default technique set.
+
+* **Added `--suffix-ext` parameter** for targets where `include()` appends a forced file extension (e.g. `include($input . '.php')`). Each technique adapts accordingly:
+  - **php://filter**: strips the extension from the resource target so include() re-appends it.
+  - **RC / SUP**: skips automatically (temp/session files have no extension, so include() would append an incorrect one).
+  - **PEAR**: strips the extension from pearcmd.php probe paths and shell include paths.
+  - **os-shell handlers**: `SessionNoCleanupHandler`, `SessionRaceHandler`, `PhpinfoRaceHandler` skip when suffix_ext is set; `PearcmdHandler` and `_lfi_path()` strip the extension from shell paths.
+  - **lfi-shell**: automatically strips the extension from user input paths.
+
+* **Added `--php-wrap` parameter** (renamed from `--php-wrapper`) to specify the test file for `php://filter`. This is a separate concern from `--suffix-ext` — use `--php-wrap phpinfo` to test `php://filter/resource=phpinfo` even when `--suffix-ext .php` is active.
+
+#### Bug Fixes
+* **Fixed parameter injection not clearing original values**: when testing `file=test_file.txt` with payload `/etc/passwd`, the result was `file=test_file.txt/etc/passwd` instead of `file=/etc/passwd`. Both `_mark_param()` (query string) and `_mark_json_value()` (JSON body) now clear the original value before injecting the payload marker.
+
+* **Fixed pearcmd.php suffix_ext handling**: pearcmd probe paths, config-create shell include paths, and install shell include paths now strip suffix_ext so include() re-appends it correctly (e.g. `pearcmd.php` → `pearcmd` → include appends `.php`).
+
+---
+
 ### 2026/12/11 - v3.0#beta.10
 
 #### New Features

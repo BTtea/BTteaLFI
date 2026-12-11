@@ -17,9 +17,13 @@ class PhpFilterTechnique(BaseTechnique):
         cfg = self.config
 
         # Determine the target file for php://filter test
-        wrapper_target = cfg.php_wrapper_target
+        wrapper_target = cfg.php_wrap_target
         if cfg.os_type == 'windows' and wrapper_target == '/etc/passwd':
             wrapper_target = 'C:/windows/win.ini'
+
+        # Strip forced suffix from the target so include() re-appends it
+        if cfg.suffix_ext and wrapper_target.endswith(cfg.suffix_ext):
+            wrapper_target = wrapper_target[:-len(cfg.suffix_ext)]
 
         msg = f"testing 'php://filter' access to the file '{wrapper_target}'"
         if self._should_skip(msg):

@@ -1,7 +1,7 @@
 本專案採用 GNU 通用公共授權 v2.0 (GPLv2) 授權。
 詳情請參閱"LICENSE.txt"文件。
 
-當前版本為 `v3.0#beta.10`，有關更新日誌，請參閱 `ChangeLog.md`。
+當前版本為 `v3.0#beta.11`，有關更新日誌，請參閱 `ChangeLog.md`。
 
 <div align="center">
 
@@ -28,7 +28,7 @@ bttealfi 是一款開源滲透測試工具，可自動偵測並利用LFI漏洞�
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.10
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.11
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -61,12 +61,13 @@ Testing:
   --prefix PREFIX       Specify prefix
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
-                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI
+                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, GOPHER, RC, SUP, PEAR, CGI
   --skip-technique TECHNIQUE
                         跳過指定的測試技術（例如 --skip-technique AP,ST）。
                         與 --technique 互斥
-  --php-wrapper PHP_WRAPPER
-                        Default test keywords for 'php://filter'
+  --php-wrap PHP_WRAP   'php://filter' 的預設測試關鍵字
+  --suffix-ext SUFFIX_EXT
+                        include() 自動附加的副檔名（例如 --suffix-ext .php）
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
                         Default: 1000
   --level {1,2,3}       File type detection level. Default: 1

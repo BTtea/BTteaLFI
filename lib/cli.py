@@ -59,8 +59,11 @@ def parse_args(argv, version):
                         help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, GOPHER, RC, SUP, PEAR, CGI')
     g_technique.add_argument('--skip-technique', type=str, default='',
                         help='Skip specified testing techniques (e.g. --skip-technique AP,ST)')
-    g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
+    g_test.add_argument('--php-wrap', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
+    g_test.add_argument('--suffix-ext', type=str, default='',
+                        help="Forced file extension appended by include() "
+                             "(e.g. --suffix-ext .php)")
     g_test.add_argument('--rc-count', type=int, default=1000,
                         help='Max race condition attempts for RC/SUP techniques. Default: 1000')
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,

@@ -45,6 +45,12 @@ class RaceConditionTechnique(BaseTechnique):
         if self.config.backend_app not in ('php', 'all'):
             return None
 
+        if self.config.suffix_ext:
+            self.logger.debug(
+                "skipping RC: temp files have no extension, "
+                f"include() appends '{self.config.suffix_ext}'")
+            return None
+
         phpinfo_resp = self._fetch_phpinfo()
         if not phpinfo_resp:
             self.logger.warning(

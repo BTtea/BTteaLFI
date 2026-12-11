@@ -64,6 +64,12 @@ class SessionUploadTechnique(BaseTechnique):
         if self.config.backend_app not in ('php', 'all'):
             return None
 
+        if self.config.suffix_ext:
+            self.logger.debug(
+                "skipping SUP: session files have no extension, "
+                f"include() appends '{self.config.suffix_ext}'")
+            return None
+
         msg = "testing session upload progress LFI"
         if self._should_skip(msg):
             return None

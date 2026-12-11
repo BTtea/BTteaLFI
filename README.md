@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.10`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.11`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 
@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.10
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.11
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -61,12 +61,13 @@ Testing:
   --prefix PREFIX       Specify prefix
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
-                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI
+                        Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, GOPHER, RC, SUP, PEAR, CGI
   --skip-technique TECHNIQUE
                         Skip specified testing techniques (e.g. --skip-technique AP,ST).
                         Mutually exclusive with --technique
-  --php-wrapper PHP_WRAPPER
-                        Default test keywords for 'php://filter'
+  --php-wrap PHP_WRAP   Default test keywords for 'php://filter'
+  --suffix-ext SUFFIX_EXT
+                        Forced file extension appended by include() (e.g. --suffix-ext .php)
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
                         Default: 1000
   --level {1,2,3}       File type detection level. Default: 1
