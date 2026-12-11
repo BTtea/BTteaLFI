@@ -65,7 +65,7 @@ Testing:
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
-                        Default: 200
+                        Default: 1000
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
@@ -80,6 +80,8 @@ Testing:
                         Default: 4096-4000 for Linux, 256-100 for Windows
   --phpinfo URL         URL of a phpinfo() page on the target for race
                         condition attacks (e.g. http://target/info.php)
+  --phpinfo-req FILE    載入 phpinfo 的原始 HTTP 請求檔案（Burp Suite 格式）。
+                        當 phpinfo 需要 POST 參數或自訂標頭時使用
   --callback-host HOST  Your IP/hostname reachable from the target for
                         out-of-band RFI/SSRF detection (e.g. 192.168.1.100)
   --callback-port PORT  Fixed port for the SSRF callback listener.
@@ -197,6 +199,10 @@ Miscellaneous:
   搭配 phpinfo 自動偵測 session 設定：
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique SUP --batch`
+
+* 當 phpinfo 需要 POST 參數或自訂標頭時（Burp Suite 原始請求檔案）
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo-req phpinfo.req --technique RC --batch`
 
 * 調整 RC/SUP 技術的最大競爭次數
 

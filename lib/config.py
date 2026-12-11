@@ -57,6 +57,19 @@ class ScanConfig:
         self.skip_xss = args.skip_xss
         self.st_range = self._parse_st_range(args.st_range)
         self.phpinfo = args.phpinfo
+        self.phpinfo_req = None
+        if args.phpinfo_req:
+            self.phpinfo_req = self._parse_request_file(args.phpinfo_req)
+            if args.force_ssl and self.phpinfo_req['url'].startswith('http://'):
+                self.phpinfo_req['url'] = (
+                    'https://' + self.phpinfo_req['url'][7:])
+            if not self.phpinfo:
+                self.phpinfo = self.phpinfo_req['url']
+            self.logger.info(
+                f"parsed phpinfo request from '{args.phpinfo_req}'")
+            self.logger.debug(
+                f"  {self.phpinfo_req['method']} "
+                f"{self.phpinfo_req['url']}")
         self.callback_host = args.callback_host
         self.callback_port = args.callback_port
         self.test_skip = [s for s in args.test_skip.split(',') if s]

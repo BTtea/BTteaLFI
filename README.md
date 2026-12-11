@@ -65,7 +65,7 @@ Testing:
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
-                        Default: 200
+                        Default: 1000
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
@@ -80,6 +80,9 @@ Testing:
                         Default: 4096-4000 for Linux, 256-100 for Windows
   --phpinfo URL         URL of a phpinfo() page on the target for race
                         condition attacks (e.g. http://target/info.php)
+  --phpinfo-req FILE    Load raw HTTP request file for phpinfo (Burp Suite
+                        style). Use when phpinfo requires POST parameters
+                        or custom headers
   --callback-host HOST  Your IP/hostname reachable from the target for
                         out-of-band RFI/SSRF detection (e.g. 192.168.1.100)
   --callback-port PORT  Fixed port for the SSRF callback listener.
@@ -197,6 +200,10 @@ Miscellaneous:
   With phpinfo for auto-detecting session settings:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique SUP --batch`
+
+* When phpinfo requires POST parameters or custom headers (Burp Suite raw request file)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo-req phpinfo.req --technique RC --batch`
 
 * Adjust max race attempts for RC/SUP techniques
 

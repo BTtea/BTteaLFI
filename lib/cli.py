@@ -58,8 +58,8 @@ def parse_args(argv, version):
                         help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
-    g_test.add_argument('--rc-count', type=int, default=200,
-                        help='Max race condition attempts for RC/SUP techniques. Default: 200')
+    g_test.add_argument('--rc-count', type=int, default=1000,
+                        help='Max race condition attempts for RC/SUP techniques. Default: 1000')
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
                         help='File type detection level. Default: 1')
     g_test.add_argument('--backend-app', type=str,
@@ -85,6 +85,9 @@ def parse_args(argv, version):
     g_test.add_argument('--phpinfo', type=str, metavar='URL', default='',
                         help='URL of a phpinfo() page on the target for race '
                              'condition attacks (e.g. http://target/info.php)')
+    g_test.add_argument('--phpinfo-req', type=str, metavar='FILE', default='',
+                        help='Load raw HTTP request file for phpinfo (Burp Suite style). '
+                             'Use when phpinfo requires POST parameters or custom headers')
     g_test.add_argument('--callback-host', type=str, metavar='HOST', default='',
                         help='Your IP/hostname reachable from the target for '
                              'out-of-band SSRF detection (e.g. 192.168.1.100)')

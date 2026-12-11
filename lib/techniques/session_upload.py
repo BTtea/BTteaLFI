@@ -425,16 +425,37 @@ class SessionUploadTechnique(BaseTechnique):
 
     def _fetch_phpinfo(self):
         parsed = ParsedURL(self.config.phpinfo)
-        uri = parsed.uri
-        if parsed.query:
-            uri += '?' + parsed.query
+        raw = self.config.phpinfo_req
 
-        req = (
-            f"GET {uri} HTTP/1.1\r\n"
-            f"Host: {parsed.netloc}\r\n"
-            f"Connection: close\r\n"
-            f"\r\n"
-        )
+        if raw:
+            method = raw['method']
+            uri = parsed.uri
+            if parsed.query:
+                uri += '?' + parsed.query
+            hdrs = f"{method} {uri} HTTP/1.1\r\n"
+            hdrs += f"Host: {parsed.netloc}\r\n"
+            if raw.get('cookie'):
+                hdrs += f"Cookie: {raw['cookie']}\r\n"
+            for k, v in raw.get('headers', {}).items():
+                hdrs += f"{k}: {v}\r\n"
+            body = raw.get('data', '')
+            if body:
+                hdrs += f"Content-Length: {len(body.encode())}\r\n"
+                if 'Content-Type' not in raw.get('headers', {}):
+                    hdrs += ("Content-Type: application/x-www-form-"
+                             "urlencoded\r\n")
+            hdrs += "Connection: close\r\n\r\n"
+            req = hdrs + body
+        else:
+            uri = parsed.uri
+            if parsed.query:
+                uri += '?' + parsed.query
+            req = (
+                f"GET {uri} HTTP/1.1\r\n"
+                f"Host: {parsed.netloc}\r\n"
+                f"Connection: close\r\n"
+                f"\r\n"
+            )
         try:
             conn = socket.create_connection(
                 (parsed.domain, parsed.port),

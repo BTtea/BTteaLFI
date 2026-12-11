@@ -1,7 +1,9 @@
 ### 2026/12/11 - v3.0#beta.09
 
 #### New Features
-* **Added `--rc-count` parameter** (renamed from `--race-count`) to control the maximum number of race condition attempts for RC/SUP techniques. Default: 200.
+* **Added `--phpinfo-req` parameter** to load a raw HTTP request file (Burp Suite style) for accessing phpinfo pages that require POST parameters or custom headers. When phpinfo is behind a custom endpoint (e.g. requiring `xxx=info` POST parameter to trigger), `--phpinfo-req xxx.req` replays the raw request with the necessary parameters merged into the race condition's multipart upload. Supports `--force-ssl` for protocol upgrade. Applied to RC technique, SUP technique (phpinfo settings detection), and `--os-shell` PhpinfoRaceHandler.
+
+* **Added `--rc-count` parameter** (renamed from `--race-count`) to control the maximum number of race condition attempts for RC/SUP techniques. Default: 1000.
 
 * **Added `SUP` as an independent technique identifier** for session upload progress LFI. Previously SUP was bundled with RC; now it can be tested independently via `--technique SUP` without requiring `--phpinfo`.
 
