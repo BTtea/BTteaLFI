@@ -64,7 +64,7 @@ class RfiTechnique(BaseTechnique):
         from lib.oob_server import start_oob_server
         server = start_oob_server(
             cfg, self.logger,
-            response_body=php_body, timeout=self.OOB_TIMEOUT)
+            response_body=php_body, timeout=self.config.callback_timeout)
         if not server:
             return None
 
@@ -80,7 +80,7 @@ class RfiTechnique(BaseTechnique):
             server.stop()
             return 'Q'
 
-        self.logger.info(f"waiting {self.OOB_TIMEOUT}s for RFI callback...")
+        self.logger.info(f"waiting {self.config.callback_timeout}s for RFI callback...")
 
         hit = server.check(oob_marker)
         server.stop()

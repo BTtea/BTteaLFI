@@ -54,8 +54,11 @@ def parse_args(argv, version):
     g_test = parser.add_argument_group('Testing')
     g_test.add_argument('--prefix', type=str, default='', help='Specify prefix')
     g_test.add_argument('--suffix', type=str, default='', help='Specify suffix')
-    g_test.add_argument('--technique', type=str, default='',
+    g_technique = parser.add_mutually_exclusive_group()
+    g_technique.add_argument('--technique', type=str, default='',
                         help='Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI')
+    g_technique.add_argument('--skip-technique', type=str, default='',
+                        help='Skip specified testing techniques (e.g. --skip-technique AP,ST)')
     g_test.add_argument('--php-wrapper', type=str, default='/etc/passwd',
                         help="Default test keywords for 'php://filter'")
     g_test.add_argument('--rc-count', type=int, default=1000,
@@ -75,8 +78,8 @@ def parse_args(argv, version):
                              'execution mode (CVE-2024-2961)')
     g_test.add_argument('--lfi-shell', default=False, action='store_true',
                         help='Prompt for an interactive LFI shell')
-    g_test.add_argument('--move', type=int, metavar='Number', default=5,
-                        help='Number of path traversal levels, default is 5')
+    g_test.add_argument('--move', type=int, metavar='Number', default=8,
+                        help='Number of path traversal levels, default is 8')
     g_test.add_argument('--path-depth', type=int, metavar='Number', default=0,
                         help='Traversal range for testing LFI path depth, default is 0')
     g_test.add_argument('--st-range', type=str, metavar='MAX-MIN', default='',
@@ -94,6 +97,8 @@ def parse_args(argv, version):
     g_test.add_argument('--callback-port', type=int, metavar='PORT', default=0,
                         help='Fixed port for the SSRF callback listener. '
                              'Default: random port in 49152-65535')
+    g_test.add_argument('--callback-timeout', type=int, metavar='SECONDS', default=5,
+                        help='Seconds to wait for RFI/SSRF callback. Default: 5')
     g_test.add_argument('--skip-xss', default=False, action='store_true',
                         help='Skip XSS payload testing')
     g_test.add_argument('--test-skip', type=str, metavar='Prompt', default='',

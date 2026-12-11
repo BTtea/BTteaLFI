@@ -1,3 +1,39 @@
+### 2026/12/11 - v3.0#beta.10
+
+#### New Features
+* **Added `--skip-technique` parameter** to skip specified testing techniques (e.g. `--skip-technique AP,ST`). Mutually exclusive with `--technique` — use one or the other.
+
+* **Added `--callback-timeout` parameter** to adjust the number of seconds to wait for RFI/SSRF/pearcmd out-of-band callbacks. Default: 5 seconds.
+
+* **Path traversal depth sharing (`found_move`)**: when the relative path (RP) technique discovers a working traversal depth (e.g. `../../../`), all subsequent techniques automatically reuse it:
+  - **RC** (race condition): prepends traversal to the temp file path in LFI requests.
+  - **SUP** (session upload progress): prepends traversal to the session file path.
+  - **ST** (suffix truncation): prepends traversal to null byte and long path truncation payloads.
+  - **PEAR** (pearcmd.php): starts probing from the discovered depth; uses traversal for shell file inclusion.
+  - **os-shell handlers** (pearcmd, session race, session no-cleanup, phpinfo race): all use `_lfi_path()` helper to prepend traversal to absolute paths for LFI inclusion.
+
+#### Improvements
+* **`--move` default changed from 5 to 8**, providing deeper traversal coverage by default.
+
+* **Payload display now compresses long repeated characters**: path truncation payloads like 4096 slashes are displayed as `'/' * 4096 + etc/passwd` instead of printing thousands of characters.
+
+* **Cached session now restores `found_move`**: previously, loading results from cache skipped the RP scan, leaving `found_move` at 0 — causing os-shell handlers to omit path traversal. Now `found_move` is restored from cached findings.
+
+#### Bug Fixes
+* Fixed pearcmd.php not attempting path traversal when `include()` has a non-controllable prefix (e.g. `include('xxx/' . $_GET['lang'])`). Pearcmd now iterates traversal depths when probing for the pearcmd.php path.
+
+* Fixed os-shell handlers (pearcmd, session race, phpinfo race) using absolute paths without traversal prefix — shell verification and command execution would fail when the target requires `../` traversal.
+
+* Fixed os-shell cleanup (`rm -f`) using the LFI include path (with `../` prefix) instead of the actual filesystem path. Cleanup now uses the absolute path; LFI inclusion uses the traversal-prefixed path.
+
+* Fixed double slashes in traversal paths (e.g. `../../..//tmp/xxx` → `../../../tmp/xxx`) by stripping leading `/` from absolute paths before prepending traversal.
+
+* Fixed phpinfo race condition Finding payload missing traversal prefix (displayed `/tmp/phpXXX` instead of `../../../tmp/phpXXX`). The LFI request already included traversal, but the stored payload did not reflect it.
+
+* Fixed `--path-depth` not initializing `found_move`, causing other techniques (RC, SUP, ST, os-shell) to ignore the user-specified depth when RP was skipped. Now `--path-depth N` sets `found_move = N` at startup so all techniques apply the traversal immediately.
+
+---
+
 ### 2026/12/11 - v3.0#beta.09
 
 #### New Features

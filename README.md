@@ -62,6 +62,9 @@ Testing:
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
                         Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI
+  --skip-technique TECHNIQUE
+                        Skip specified testing techniques (e.g. --skip-technique AP,ST).
+                        Mutually exclusive with --technique
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
@@ -74,7 +77,7 @@ Testing:
                         Auto-detected if omitted
   --direct-pwn          Skip webshell upload and use direct command execution mode (CVE-2024-2961)
   --lfi-shell           Prompt for an interactive LFI shell
-  --move Number         Number of path traversal levels, default is 5
+  --move Number         Number of path traversal levels, default is 8
   --path-depth Number   Traversal range for testing LFI path depth, default is 0
   --st-range MAX-MIN    Suffix truncation test range (e.g. 4096-3900).
                         Default: 4096-4000 for Linux, 256-100 for Windows
@@ -87,6 +90,8 @@ Testing:
                         out-of-band RFI/SSRF detection (e.g. 192.168.1.100)
   --callback-port PORT  Fixed port for the SSRF callback listener.
                         Default: random port in 49152-65535
+  --callback-timeout SECONDS
+                        Seconds to wait for RFI/SSRF callback. Default: 5
   --skip-xss            Skip XSS payload testing
   --test-skip Prompt    Skip payload tests for the specified prompt.
 
@@ -137,13 +142,13 @@ Miscellaneous:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3`
 
-* You can use the `--move` parameter to set the path traversal depth, default is 5
+* You can use the `--move` parameter to set the path traversal depth, default is 8
 
-  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --move 5`
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --move 8`
 
-  If you already know the path depth and don’t want to traverse, use `--depth-path`
+  If you already know the path depth and don’t want to traverse, use `--path-depth`. All techniques (RC, SUP, ST, PEAR, os-shell) will apply this depth automatically
 
-  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --depth-path 8`
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --path-depth 3`
 
 * You can use `--test-skip` to skip testing certain payloads based on the messages, for example if the info contains `passwd` or `relative path access`
 
@@ -180,6 +185,14 @@ Miscellaneous:
 * Specify testing techniques
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --technique RFI,SSRF --callback-host 192.168.1.100 --batch`
+
+* Skip specific testing techniques (mutually exclusive with `--technique`)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --skip-technique AP,ST --batch`
+
+* Adjust RFI/SSRF callback wait time (default: 5 seconds)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique RFI,SSRF --callback-host 192.168.1.100 --callback-timeout 10 --batch`
 
 * Test suffix truncation with a custom range
 

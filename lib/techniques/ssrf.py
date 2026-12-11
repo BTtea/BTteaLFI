@@ -54,7 +54,7 @@ class SsrfTechnique(BaseTechnique):
 
         from lib.oob_server import start_oob_server
         server = start_oob_server(
-            cfg, self.logger, timeout=self.OOB_TIMEOUT)
+            cfg, self.logger, timeout=cfg.callback_timeout)
         if not server:
             return None
 
@@ -71,7 +71,7 @@ class SsrfTechnique(BaseTechnique):
             return 'Q'
 
         self.logger.info(
-            f"waiting {self.OOB_TIMEOUT}s for SSRF callback...")
+            f"waiting {cfg.callback_timeout}s for SSRF callback...")
 
         hit = server.check(marker)
         server.stop()

@@ -10,6 +10,18 @@ from lib.tamper import apply_tampers
 from lib.techniques.base import combine_injection
 
 
+def _compact_payload(payload):
+    """Compress long repeated characters for display."""
+    def _replace(m):
+        char = m.group(1)
+        count = len(m.group(0))
+        return f" + '{char}' * {count} + "
+    result = re.sub(r'([\\/.])\1{19,}', _replace, payload)
+    if result.startswith(' + '):
+        result = result[3:]
+    return result
+
+
 def show_findings(result):
     """Display the scan findings summary."""
     findings = result.findings
@@ -23,7 +35,7 @@ def show_findings(result):
     for i, f in enumerate(findings):
         depth_info = f" - {f.move} Traversal depth" if f.technique_type == 'relative path' and f.move else ''
         print(f"    Type: {f.technique_type}{depth_info}")
-        print(f"    Payload: {f.payload}")
+        print(f"    Payload: {_compact_payload(f.payload)}")
         if i < len(findings) - 1:
             print()
     print('---')

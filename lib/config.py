@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.09'
+    VERSION = '3.0#beta.10'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -72,6 +72,7 @@ class ScanConfig:
                 f"{self.phpinfo_req['url']}")
         self.callback_host = args.callback_host
         self.callback_port = args.callback_port
+        self.callback_timeout = args.callback_timeout
         self.test_skip = [s for s in args.test_skip.split(',') if s]
         self.php_wrapper_target = args.php_wrapper
 
@@ -80,8 +81,10 @@ class ScanConfig:
         self.os_type = args.os.lower()
 
         # Techniques to test
-        self.techniques = self._resolve_techniques(args.technique)
+        self.techniques = self._resolve_techniques(
+            args.technique, args.skip_technique)
         self.race_count = args.rc_count
+        self.found_move = args.path_depth if args.path_depth else 0
 
         # Exploitation
         self.os_shell = args.os_shell
@@ -258,22 +261,36 @@ class ScanConfig:
             raise SystemExit(1)
         return (high, low)
 
-    def _resolve_techniques(self, technique_str):
+    def _resolve_techniques(self, technique_str, skip_str=''):
         valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'SUP', 'PEAR', 'CGI'}
+
+        skip_set = set()
+        if skip_str:
+            for t in skip_str.split(','):
+                t = t.strip()
+                if t not in valid:
+                    self.logger.error(
+                        f"Invalid technique '{t}' in --skip-technique; "
+                        f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI.")
+                    raise SystemExit(1)
+                skip_set.add(t)
+
         if not technique_str:
             techs = ['AP', 'RP']
             if self.backend_app in ('php', 'all'):
                 techs.append('PHP_F')
             techs.extend(['ST', 'WRAP', 'RFI', 'SSRF', 'RC', 'SUP', 'PEAR', 'CGI'])
-            return techs
+        else:
+            techs = technique_str.split(',')
+            for t in techs:
+                if t not in valid:
+                    self.logger.error(
+                        f"Invalid technique '{t}'; "
+                        f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI.")
+                    raise SystemExit(1)
 
-        techs = technique_str.split(',')
-        for t in techs:
-            if t not in valid:
-                self.logger.error(
-                    f"Invalid technique '{t}'; "
-                    f"supported: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI.")
-                raise SystemExit(1)
+        if skip_set:
+            techs = [t for t in techs if t not in skip_set]
         return techs
 
     def validate(self):

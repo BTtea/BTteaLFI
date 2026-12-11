@@ -62,6 +62,9 @@ Testing:
   --suffix SUFFIX       Specify suffix
   --technique TECHNIQUE
                         Specify testing techniques: AP, RP, PHP_F, ST, WRAP, RFI, SSRF, RC, SUP, PEAR, CGI
+  --skip-technique TECHNIQUE
+                        跳過指定的測試技術（例如 --skip-technique AP,ST）。
+                        與 --technique 互斥
   --php-wrapper PHP_WRAPPER
                         Default test keywords for 'php://filter'
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
@@ -74,7 +77,7 @@ Testing:
                         Auto-detected if omitted
   --direct-pwn          Skip webshell upload and use direct command execution mode (CVE-2024-2961)
   --lfi-shell           Prompt for an interactive LFI shell
-  --move Number         Number of path traversal levels, default is 5
+  --move Number         Number of path traversal levels, default is 8
   --path-depth Number   Traversal range for testing LFI path depth, default is 0
   --st-range MAX-MIN    Suffix truncation test range (e.g. 4096-3900).
                         Default: 4096-4000 for Linux, 256-100 for Windows
@@ -86,6 +89,8 @@ Testing:
                         out-of-band RFI/SSRF detection (e.g. 192.168.1.100)
   --callback-port PORT  Fixed port for the SSRF callback listener.
                         Default: random port in 49152-65535
+  --callback-timeout SECONDS
+                        RFI/SSRF 回呼等待秒數。預設：5
   --skip-xss            Skip XSS payload testing
   --test-skip Prompt    Skip payload tests for the specified prompt.
 
@@ -136,13 +141,13 @@ Miscellaneous:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3`
 
-* 你可以透過參數--move來設置路徑移動的深度，預設為5
+* 你可以透過參數--move來設置路徑移動的深度，預設為8
 
-  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --move 5`
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --move 8`
 
-  如果你已經知道路徑深度，不想遍歷，可以使用--depth-path
+  如果你已經知道路徑深度，不想遍歷，可以使用 `--path-depth`。所有技術（RC、SUP、ST、PEAR、os-shell）都會自動套用此深度
 
-  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --depth-path 8`
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --batch -v 3 --path-depth 3`
 
 * 你可以使用--test-skip 來指定提示訊息來跳過不想測試的負載，例如info中出現passwd或relative path access的訊息
 
@@ -179,6 +184,14 @@ Miscellaneous:
 * 指定測試技術
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --technique RFI,SSRF --callback-host 192.168.1.100 --batch`
+
+* 跳過指定的測試技術（與 `--technique` 互斥）
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --skip-technique AP,ST --batch`
+
+* 調整 RFI/SSRF 回呼等待時間（預設 5 秒）
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --technique RFI,SSRF --callback-host 192.168.1.100 --callback-timeout 10 --batch`
 
 * 自訂後綴截斷測試範圍
 

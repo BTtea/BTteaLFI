@@ -141,7 +141,11 @@ class SessionUploadTechnique(BaseTechnique):
         php_code = f'<?php echo "{marker}"; ?>'
 
         session_id = 'bttealfi' + random_string()
-        session_file = f'{session_save_path}/sess_{session_id}'
+        if self.config.found_move:
+            traversal = '../' * self.config.found_move
+            session_file = f'{traversal}{session_save_path.lstrip("/")}/sess_{session_id}'
+        else:
+            session_file = f'{session_save_path}/sess_{session_id}'
 
         extra = {
             'session_save_path': session_save_path,

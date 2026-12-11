@@ -70,6 +70,10 @@ def main(argv):
 
     if cached:
         result = ScanResult.from_dict(cached)
+        for f in result.findings:
+            if f.technique_type == 'relative path' and f.move:
+                config.found_move = f.move
+                break
     else:
         scanner = Scanner(config, client)
         scanner.run_fingerprint(initial_response)
