@@ -61,6 +61,13 @@ class SessionUploadTechnique(BaseTechnique):
              param_label=None):
         param_name = param_label or f'#{injection_index + 1}*'
 
+        if not getattr(self.config, '_race_count_warned', False):
+            self.config._race_count_warned = True
+            self.logger.warning(
+                "Under normal network conditions, the default "
+                f"{self.config.race_count} attempts is usually sufficient. "
+                "Use '--rc-count' to adjust the race condition attempt limit.")
+
         if self.config.backend_app not in ('php', 'all'):
             return None
 

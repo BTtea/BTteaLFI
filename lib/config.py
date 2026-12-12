@@ -11,7 +11,7 @@ from lib.target import InjectionTarget
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.11'
+    VERSION = '3.0#beta.12'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -75,6 +75,8 @@ class ScanConfig:
         self.callback_timeout = args.callback_timeout
         self.test_skip = [s for s in args.test_skip.split(',') if s]
         self.php_wrap_target = args.php_wrap
+        self.php_wrap_explicitly_set = getattr(
+            args, '_php_wrap_explicitly_set', False)
         self.suffix_ext = args.suffix_ext
 
         # Backend / OS (always lowercase for consistent comparison)
@@ -327,8 +329,3 @@ class ScanConfig:
             self.logger.error("'--move' and '--path-depth' cannot be used at the same time.")
             raise SystemExit(1)
 
-        if self.backend_app in ('php', 'all') and self.php_wrap_target == '/etc/passwd':
-            self.logger.warning(
-                "Recommend using --php-wrap to specify the original value "
-                "(e.g., if vuln.php?action=home, then use '--php-wrap home') "
-                "to improve detection of php://filter-based LFI.")

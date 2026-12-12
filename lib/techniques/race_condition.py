@@ -39,7 +39,17 @@ class RaceConditionTechnique(BaseTechnique):
     def test(self, parts, injection_index, http_method, param_label=None):
         param_name = param_label or f'#{injection_index + 1}*'
 
+        if not getattr(self.config, '_race_count_warned', False):
+            self.config._race_count_warned = True
+            self.logger.warning(
+                "Under normal network conditions, the default "
+                f"{self.config.race_count} attempts is usually sufficient. "
+                "Use '--rc-count' to adjust the race condition attempt limit.")
+
         if not self.config.phpinfo:
+            self.logger.warning(
+                "RC (race condition) technique requires '--phpinfo' or "
+                "'--phpinfo-req' to specify a phpinfo() page. Skipping RC.")
             return None
 
         if self.config.backend_app not in ('php', 'all'):

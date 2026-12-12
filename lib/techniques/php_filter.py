@@ -16,6 +16,28 @@ class PhpFilterTechnique(BaseTechnique):
         param_name = param_label or f'#{injection_index + 1}*'
         cfg = self.config
 
+        if not cfg.php_wrap_explicitly_set:
+            if not getattr(cfg, '_php_wrap_warned', False):
+                cfg._php_wrap_warned = True
+                if cfg.os_type == 'windows':
+                    self.logger.warning(
+                        "'--php-wrap' not set. php://filter will test "
+                        "with the default target 'C:/windows/win.ini'.")
+                elif cfg.os_type == 'linux':
+                    self.logger.warning(
+                        "'--php-wrap' not set. php://filter will test "
+                        "with the default target '/etc/passwd'.")
+                else:
+                    self.logger.warning(
+                        "'--php-wrap' not set. php://filter will test "
+                        "with the default targets '/etc/passwd' and "
+                        "'C:/windows/win.ini'.")
+                self.logger.warning(
+                    "Recommend using --php-wrap to specify the original "
+                    "value (e.g., if vuln.php?action=home, then use "
+                    "'--php-wrap home') to improve detection of "
+                    "php://filter-based LFI.")
+
         # Determine the target file for php://filter test
         wrapper_target = cfg.php_wrap_target
         if cfg.os_type == 'windows' and wrapper_target == '/etc/passwd':

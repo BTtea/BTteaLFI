@@ -64,8 +64,8 @@ def parse_args(argv, version):
     g_test.add_argument('--suffix-ext', type=str, default='',
                         help="Forced file extension appended by include() "
                              "(e.g. --suffix-ext .php)")
-    g_test.add_argument('--rc-count', type=int, default=1000,
-                        help='Max race condition attempts for RC/SUP techniques. Default: 1000')
+    g_test.add_argument('--rc-count', type=int, default=500,
+                        help='Max race condition attempts for RC/SUP techniques. Default: 500')
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
                         help='File type detection level. Default: 1')
     g_test.add_argument('--backend-app', type=str,
@@ -146,4 +146,5 @@ def parse_args(argv, version):
         parser.error("one of the arguments -u/--url or -r is required")
     args._move_explicitly_set = '--move' in argv
     args._method_explicitly_set = '--method' in argv
+    args._php_wrap_explicitly_set = '--php-wrap' in argv
     return args

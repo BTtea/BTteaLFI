@@ -1,3 +1,17 @@
+### 2026/12/12 - v3.0#beta.12
+
+#### Improvements
+* **`--rc-count` default changed from 1000 to 500**: under normal network conditions, 500 attempts is usually sufficient for race condition exploitation.
+
+* **Added warning messages for better user awareness**:
+  - **RC/SUP**: before race condition tests, displays a warning about the current `--rc-count` limit and how to adjust it.
+  - **RC**: when `--phpinfo` or `--phpinfo-req` is not set, now explicitly warns and explains why RC is skipped (previously skipped silently).
+  - **php://filter**: when `--php-wrap` is not set, warns about the default test target(s) based on detected OS — `/etc/passwd` (Linux), `C:/windows/win.ini` (Windows), or both (unknown OS). The existing recommendation to use `--php-wrap` for better detection is now displayed alongside this warning instead of at startup.
+
+* **pearcmd config-create self-cleanup**: the verification payload now includes `unlink(__FILE__)` so the test file is automatically deleted after inclusion, preventing leftover artifacts on the target.
+
+---
+
 ### 2026/12/12 - v3.0#beta.11
 
 #### New Features

