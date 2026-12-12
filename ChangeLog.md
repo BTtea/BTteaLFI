@@ -1,3 +1,10 @@
+### 2026/12/12 - v3.0#beta.13
+
+#### Bug Fixes
+* **Fixed HTTP chunked transfer encoding not handled**: the raw socket HTTP client did not decode `Transfer-Encoding: chunked` responses. When accessing targets through reverse proxies (ngrok, CDN, etc.) that convert responses to chunked encoding, large response bodies (e.g. `/proc/self/maps` ~60KB) were split across multiple chunks with embedded chunk size markers, breaking base64 extraction and causing CVE-2024-2961 exploitation to fail with `/proc/self/maps not readable`.
+
+---
+
 ### 2026/12/12 - v3.0#beta.12
 
 #### Improvements
