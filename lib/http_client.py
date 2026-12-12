@@ -26,7 +26,38 @@ class HTTPResponse:
         self.http_version = http_version
         self.status_code = int(status_code)
         self.reason = ' '.join(reason)
+
+        if self._is_chunked():
+            body = self._decode_chunked(body)
+
         self.body = body.strip()
+
+    def _is_chunked(self):
+        for line in self.head.strip().splitlines()[1:]:
+            if line.lower().startswith('transfer-encoding:'):
+                return 'chunked' in line.lower()
+        return False
+
+    @staticmethod
+    def _decode_chunked(data):
+        decoded = []
+        while data:
+            line_end = data.find('\r\n')
+            if line_end < 0:
+                break
+            size_str = data[:line_end].split(';', 1)[0].strip()
+            try:
+                chunk_size = int(size_str, 16)
+            except ValueError:
+                break
+            if chunk_size == 0:
+                break
+            chunk_start = line_end + 2
+            decoded.append(data[chunk_start:chunk_start + chunk_size])
+            data = data[chunk_start + chunk_size:]
+            if data.startswith('\r\n'):
+                data = data[2:]
+        return ''.join(decoded)
 
     def get_header(self, name):
         for line in self.head.strip().splitlines():
