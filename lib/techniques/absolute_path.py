@@ -49,6 +49,8 @@ class AbsolutePathTechnique(BaseTechnique):
                         f"Switching payloads to {detected_os}.", bold=True)
                     cfg.os_type = os_name
 
+                cfg.found_absolute = True
+
                 return Finding(
                     http_method=http_method,
                     param_name=param_name,

@@ -62,6 +62,8 @@ class SuffixTruncationTechnique(BaseTechnique):
         return None
 
     def _traversal_prefix(self, cfg):
+        if cfg.found_absolute:
+            return ''
         if cfg.found_move:
             return '../' * cfg.found_move
         return ''

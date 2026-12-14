@@ -1,3 +1,54 @@
+### 2026/12/15 - v3.0#beta.14
+
+#### New Features
+* **Added Windows keep-alive scan technique for phpinfo race condition (`RC`)**: on Windows, Apache mpm_winnt uses non-blocking overlapped I/O, making the Linux `SO_RCVBUF` backpressure technique ineffective (PHP output arrives as a single burst after execution completes). The new approach calibrates the current temp file hex value, sends flood phpinfo uploads to create CPU contention, then scans predicted hex names using keep-alive LFI sockets before the flood PHP processes finish — achieving ~22% per-attempt success rate on Windows targets.
+
+* **Added `auto_append_file` fallback for PHP CGI techniques**: CVE-2012-1823 and CVE-2024-4577 now try `auto_append_file` as a fallback when `auto_prepend_file` is restricted, doubling the chance of successful exploitation. The os-shell `CgiHandler` also iterates both directives.
+
+* **Added `found_absolute` tracking for absolute path injection**: when absolute path injection is detected, subsequent techniques (SUP, suffix truncation, os-shell) can use the absolute path directly without traversal prefixes, improving reliability on Windows targets where drive-letter paths were incorrectly prepended with `../`.
+
+#### Improvements
+* **Added `die;` to all webshell and dropper payloads**: all os-shell handlers (php://input, CGI, data://, session, phpinfo race, php://filter, CVE-2024-2961) now terminate execution with `die;` after output, preventing content after the shell output from interfering with response parsing.
+
+* **Improved `SO_RCVBUF` application for Linux RC**: the phpinfo race now creates a raw socket and sets `SO_RCVBUF` before `connect()`, ensuring the small receive buffer is applied from the start of the connection (previously set after connect, which may not take effect on some systems).
+
+* **LFI sockets now connected after `tmp_name` extraction (Linux RC)**: in `_phpinfo_race_attempt_rcvbuf`, LFI connections are created after successfully extracting `tmp_name` from the phpinfo response, avoiding wasted connections on calibration failures.
+
+* **Session upload race always uses loop mode**: removed `fast_network` conditional branching — chunk delay is now always 0.02s, the 0.3s pre-fire delay is always applied, and LFI threads always loop, ensuring consistent behavior regardless of network latency.
+
+* **Reordered Windows session directories**: `C:/xampp/tmp` is now tried before `C:/Windows/Temp` in the session upload progress technique, matching the more common XAMPP default configuration.
+
+* **Added per-directory skip support for session upload progress**: each session directory test now has a descriptive message that can be filtered via `--test-skip`, allowing users to skip known non-writable directories.
+
+* **Added padded HTTP headers for phpinfo upload**: 8 standard headers (Accept, Accept-Language, User-Agent, Pragma, Referer, Cache-Control, Accept-Charset, Accept-Encoding) are now padded to increase the phpinfo response size, widening the race window. Cookie and URL padding are applied only on Linux to avoid issues with Windows request size limits.
+
+* **Displayed winning attempt number for os-shell**: the "os-shell established" message now shows the attempt number (e.g. "won on attempt 14") for race-based techniques, aiding in performance analysis.
+
+* **RCE priority reordered**: `php://filter wrapper` (iconv chain) is now tried before session upload progress techniques in the os-shell handler, as iconv chain RCE is more reliable than race-based approaches.
+
+* **Windows RC attempt limit warning**: when the target is Windows and `--rc-count` is ≤1000, a prompt now warns that more attempts may be needed and offers to increase the limit to 2000.
+
+#### Bug Fixes
+* **Fixed php://filter os-shell overwriting POST data**: `PhpFilterHandler.execute()` now merges the original POST data (e.g. `act=test1`) with the eval POST parameter instead of replacing it. Previously, `post_override` discarded the original POST data, causing targets that require specific POST parameters to trigger `include()` to fail silently.
+
+* **Fixed Windows session upload progress os-shell failing**: backslash paths from phpinfo's `session.save_path` (e.g. `C:\xampp\tmp`) were embedded in PHP double-quoted strings, where `\x` is interpreted as a hex escape and `\t` as a tab character, causing `file_put_contents()` to write to an invalid path. All session handlers now normalize backslashes to forward slashes.
+
+* **Fixed session upload progress payload displaying mixed slashes**: the detection output showed `C:\xampp\tmp/sess_xxx` with inconsistent separators. Session save paths from phpinfo are now normalized to forward slashes before constructing the payload path.
+
+* **Fixed keep-alive LFI scan hanging on small responses**: the HTTP response boundary detection used `</html>` tag matching and `len(resp) > 500`, which failed for responses under 500 bytes without HTML closing tags (e.g. PHP include warnings at 358 bytes). Replaced with proper `Content-Length` header parsing to correctly delimit HTTP responses on keep-alive connections.
+
+* **Fixed iconv chain missing `+` and `/` characters**: added iconv filter chain files for base64 characters `+` (0x2b) and `/` (0x2f), and added the missing `convert.iconv.utf-8.utf-7` filter step after each base64-decode/encode cycle. Previously, payloads containing these characters would fail silently.
+
+* **Fixed iconv chain files missing trailing newlines**: all `data/iconv/` files now have proper trailing newlines, and `php_wrapper.py` applies `.strip()` when reading them to handle both formats.
+
+* **Fixed iconv chain path resolution**: `php_wrapper.py` now resolves `data/iconv/` relative to its own `__file__` path instead of using `./data/iconv/`, which failed when the working directory was not the project root.
+
+* **Fixed `_lfi_path` incorrectly handling Windows drive-letter paths**: the traversal logic in `BaseRceHandler._lfi_path()` now properly strips the drive-letter prefix (e.g. `C:/`) when applying traversal, instead of skipping traversal entirely for drive-letter paths.
+
+* **Fixed cached findings not restoring `found_absolute`**: when loading findings from session cache (`--flush-session` not set), `found_absolute` was not restored, causing subsequent techniques to use unnecessary traversal prefixes. The main loop now restores both `found_absolute` and `found_move` from cached findings.
+
+---
+
 ### 2026/12/12 - v3.0#beta.13
 
 #### Bug Fixes
