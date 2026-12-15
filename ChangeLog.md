@@ -1,3 +1,15 @@
+### 2026/12/15 - v3.0#beta.15
+
+#### Improvements
+* **Renamed `GOPHER` technique identifier to `GOP`**: the `--technique` and `--skip-technique` parameter now uses the shorter `GOP` identifier for the gopher:// wrapper detection technique (previously `GOPHER`).
+
+* **Added `peclcmd.php` testing to `PEAR` technique**: `peclcmd.php` is functionally identical to `pearcmd.php` but may not be blocked by WAF rules targeting `pearcmd`. Added paths for both Linux (`/usr/local/lib/php/peclcmd.php`, `/usr/share/pear/peclcmd.php`) and Windows (`C:/xampp/php/pear/peclcmd.php`, etc.). Log messages now display the actual file being tested (`pearcmd.php` or `peclcmd.php`).
+
+#### Bug Fixes
+* **Fixed pearcmd os-shell traversal depth mismatch**: when pearcmd.php was found at a traversal depth (e.g. depth 5 via `../../../../../usr/local/lib/php/pearcmd.php`), the os-shell handler used the global `config.found_move` (which could be 0) instead of the finding's actual depth for constructing the webshell include path. This caused the webshell to be written successfully but the include path lacked the required traversal prefix (e.g. `/tmp/shell.php` instead of `../../../../../tmp/shell.php`), failing to establish the os-shell. Fixed by overriding `_lfi_path` in `PearcmdHandler` to use `finding.move`.
+
+---
+
 ### 2026/12/15 - v3.0#beta.14
 
 #### New Features
@@ -73,7 +85,7 @@
 ### 2026/12/12 - v3.0#beta.11
 
 #### New Features
-* **Added `GOPHER` technique** for detecting `gopher://` wrapper support via out-of-band callback. Sends a valid HTTP GET request encoded inside the gopher URI (`gopher://host:port/_<url-encoded HTTP GET>`) so the HTTP-based OOB server can receive and validate it. Registered as an independent technique — can be tested via `--technique GOPHER` or skipped via `--skip-technique GOPHER`. Included in the default technique set.
+* **Added `GOP` technique** for detecting `gopher://` wrapper support via out-of-band callback. Sends a valid HTTP GET request encoded inside the gopher URI (`gopher://host:port/_<url-encoded HTTP GET>`) so the HTTP-based OOB server can receive and validate it. Registered as an independent technique — can be tested via `--technique GOP` or skipped via `--skip-technique GOP`. Included in the default technique set.
 
 * **Added `--suffix-ext` parameter** for targets where `include()` appends a forced file extension (e.g. `include($input . '.php')`). Each technique adapts accordingly:
   - **php://filter**: strips the extension from the resource target so include() re-appends it.

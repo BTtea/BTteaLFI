@@ -24,7 +24,7 @@ TECHNIQUE_REGISTRY = {
     'WRAP': WrapperTechnique,
     'RFI': RfiTechnique,
     'SSRF': SsrfTechnique,
-    'GOPHER': GopherTechnique,
+    'GOP': GopherTechnique,
     'RC': RaceConditionTechnique,
     'SUP': SessionUploadTechnique,
     'PEAR': PearcmdTechnique,

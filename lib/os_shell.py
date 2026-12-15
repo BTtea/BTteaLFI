@@ -496,6 +496,20 @@ class PearcmdHandler(BaseRceHandler):
         self._shell_include_path = None
         self._pearcmd_path = self.finding.extra.get('pearcmd_path', '')
         self._shell_dir = self.finding.extra.get('shell_dir', '/tmp')
+        self._pearcmd_depth = self.finding.move
+
+    def _lfi_path(self, abs_path):
+        depth = self._pearcmd_depth
+        ext = self.config.suffix_ext
+        if self.config.found_absolute or not depth:
+            path = abs_path
+        else:
+            import re as _re
+            rel = _re.sub(r'^[A-Za-z]:[\\/]', '', abs_path).lstrip('/')
+            path = '../' * depth + rel
+        if ext and path.endswith(ext):
+            path = path[:-len(ext)]
+        return path
 
     def setup(self):
         if not self._pearcmd_path:

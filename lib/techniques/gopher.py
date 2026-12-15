@@ -21,7 +21,7 @@ class GopherTechnique(BaseTechnique):
     for internal-service exploitation (Redis, FastCGI, etc.).
     """
 
-    technique_id = 'GOPHER'
+    technique_id = 'GOP'
     technique_name = 'gopher:// wrapper detection'
 
     def test(self, parts, injection_index, http_method, param_label=None):
