@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.16`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.17`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 
@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.16
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.17
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -284,6 +284,11 @@ Since 2026/12/08, Claude Opus 4.6 has been assisting with maintenance, and the p
   * ~~Detect and exploit CVE-2024-2961~~ ✅ v3.0#beta.06 (full heap exploitation with three-tier strategy)
   * ~~Exploit phpinfo.php through race conditions~~ ✅ v3.0#beta.04
   * ~~Exploit Session Upload Progress via race conditions~~ ✅ v3.0#beta.04
+* ~~Split `os_shell.py` into modular `lib/os_shell/` package~~ ✅ v3.0#beta.17
+* ~~Create connection abstraction (`lib/connection.py`) for future proxy/Tor support~~ ✅ v3.0#beta.17
+* ~~Multi-function RCE fallback (`disable_functions` bypass)~~ ✅ v3.0#beta.16
+* Add proxy support (`--proxy`, `--proxy-cred`, `--proxy-file`)
+* Add Tor support (`--tor`, `--tor-port`, `--tor-type`, `--check-tor`)
 
 
 # Acknowledgements

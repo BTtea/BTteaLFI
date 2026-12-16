@@ -3,15 +3,18 @@
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
+import os
 from pathlib import Path
 from lib.logger import Logger
 from lib.target import InjectionTarget
+
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.16'
+    VERSION = '3.0#beta.17'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -231,7 +234,7 @@ class ScanConfig:
         if not tamper_str:
             return []
         names = tamper_str.split(',')
-        tamper_dir = Path('./tamper')
+        tamper_dir = Path(_BASE_DIR) / 'tamper'
         available = {f.stem for f in tamper_dir.iterdir()
                      if f.is_file() and f.suffix == '.py'} if tamper_dir.exists() else set()
         for name in names:

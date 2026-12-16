@@ -7,8 +7,8 @@ import hashlib
 import json
 import os
 
-
-SAVES_DIR = '.saves'
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAVES_DIR = os.path.join(_BASE_DIR, '.saves')
 
 
 def session_key(target):

@@ -3,15 +3,12 @@
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
-import socket
-import ssl
+import os
 from random import choice
+from lib.connection import create_connection, SSL_CONTEXT
 from lib.logger import ask_question
 
-# Pentest tool: skip certificate verification for self-signed / invalid certs
-SSL_CONTEXT = ssl.create_default_context()
-SSL_CONTEXT.check_hostname = False
-SSL_CONTEXT.verify_mode = ssl.CERT_NONE
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class HTTPResponse:
@@ -181,7 +178,7 @@ class HTTPClient:
                 req += f"{key}: {value}\r\n"
 
         if post_body:
-            req += f"Content-Length: {len(post_body)}\r\n"
+            req += f"Content-Length: {len(post_body.encode())}\r\n"
 
         req += "Connection: close\r\n\r\n"
 
@@ -191,11 +188,11 @@ class HTTPClient:
         return req
 
     def _send_raw(self, target, req):
-        conn = socket.create_connection(
-            (target.domain, target.port), timeout=self.config.timeout)
-        if target.protocol == 'https':
-            conn = SSL_CONTEXT.wrap_socket(
-                conn, server_hostname=target.domain)
+        conn = create_connection(
+            target.domain, target.port,
+            timeout=self.config.timeout,
+            use_ssl=(target.protocol == 'https'),
+            server_hostname=target.domain)
         try:
             conn.sendall(req.encode())
             response = b''
@@ -210,7 +207,7 @@ class HTTPClient:
 
     def _random_user_agent(self):
         try:
-            with open('./data/txt/user-agents.txt') as f:
+            with open(os.path.join(_BASE_DIR, 'data', 'txt', 'user-agents.txt')) as f:
                 agents = [line.strip() for line in f
                           if line.strip() and not line.strip().startswith('#')]
             return choice(agents) if agents else f'bttealfi/{self.config.VERSION}'

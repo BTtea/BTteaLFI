@@ -4,7 +4,10 @@
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
 import json
+import os
 from pathlib import Path
+
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class PayloadEntry:
@@ -29,7 +32,7 @@ def load_payloads(os_filter='all', backend_filter='all', level=1):
     Yields:
         (os_name, path_type, PayloadEntry) tuples
     """
-    payload_dir = Path('./data/payloads')
+    payload_dir = Path(_BASE_DIR) / 'data' / 'payloads'
     for payload_file in sorted(payload_dir.iterdir()):
         if not payload_file.suffix == '.json':
             continue

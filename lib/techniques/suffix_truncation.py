@@ -71,8 +71,10 @@ class SuffixTruncationTechnique(BaseTechnique):
     def _test_null_byte(self, entry, idx, parts, http_method, param_name, cfg, os_name):
         prefix = self._traversal_prefix(cfg)
         if prefix and _DRIVE_RE.match(entry.path):
-            prefix = ''
-        base = prefix + entry.path.lstrip('/') if prefix else entry.path
+            path = _DRIVE_RE.sub('', entry.path).lstrip('/')
+        else:
+            path = entry.path.lstrip('/') if prefix else entry.path
+        base = prefix + path
         null_payload = base + '%00'
         msg = f"testing null byte truncation on '{entry.path}'"
         if self._should_skip(msg):
@@ -117,14 +119,15 @@ class SuffixTruncationTechnique(BaseTechnique):
         self.logger.info(msg)
 
         prefix = self._traversal_prefix(cfg)
+        pad_path = entry.path
         if prefix and _DRIVE_RE.match(entry.path):
-            prefix = ''
+            pad_path = _DRIVE_RE.sub('', entry.path).lstrip('/')
 
         for length in range(high, low - 1, -1):
             if os_name == 'linux':
-                padded = self._pad_linux(entry.path, length)
+                padded = self._pad_linux(pad_path, length)
             else:
-                padded = self._pad_windows(entry.path, length)
+                padded = self._pad_windows(pad_path, length)
 
             if prefix:
                 padded = prefix + padded

