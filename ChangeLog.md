@@ -1,3 +1,16 @@
+### 2026/12/16 - v3.0#beta.16
+
+#### New Features
+* **Multi-function RCE fallback for os-shell**: when `passthru` is in `disable_functions`, the os-shell now automatically tries alternative PHP execution functions in order: `passthru > system > shell_exec > exec > popen > proc_open`. Each handler probes `ini_get('disable_functions')` to detect which functions are disabled, then iterates through available functions until one succeeds.
+
+* **`disable_functions` detection via `ini_get()`**: dynamic code handlers (php://input, CGI, data://) probe `ini_get('disable_functions')` before attempting RCE, allowing them to skip disabled functions without blind guessing.
+
+* **Webshell-writing handlers try multiple function variants**: pearcmd, session upload progress (no-cleanup and race), phpinfo race, and CVE-2024-2961 handlers now write different webshell versions for each exec function, testing each one until a working function is found. Failed webshells are cleaned up automatically.
+
+* **Added `popen` and `proc_open` support to php://filter handler**: `PhpFilterHandler.EXEC_FUNCS` expanded from 4 to 6 functions, and `_exec_with()` now uses the shared `_php_exec_code()` from the base class for consistent code generation across all handlers.
+
+---
+
 ### 2026/12/15 - v3.0#beta.15
 
 #### Improvements
