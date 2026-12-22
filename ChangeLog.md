@@ -1,3 +1,14 @@
+### 2026/12/22 - v3.0#beta.19
+
+#### Bug Fixes
+* **Fixed lfi-shell not decoding base64 output for php://filter technique**: when using `php://filter/convert.base64-encode/resource=` in the interactive lfi-shell, the response was displayed as raw base64 instead of decoded plaintext. Now automatically detects when a base64 filter is active and decodes the output before display. Also applies to custom filters containing "base64".
+
+* **Fixed lfi-shell not padding slashes for suffix truncation (ST) technique**: when using the path truncation technique in lfi-shell, file paths were sent without the repeated slashes that made the technique work during scanning. Now automatically pads slashes to match the total character count that succeeded during scanning, adjusting the slash count based on path length (shorter paths get more slashes, longer paths get fewer).
+
+* **Fixed lfi-shell not supporting CGI techniques (CVE-2012-1823 / CVE-2024-4577)**: when only CGI argument injection was detected, lfi-shell failed with "Could not locate injection point" because CGI techniques bypass normal parameter injection. Now provides a dedicated CGI shell that reconstructs the full exploit URL (`auto_prepend_file`/`auto_append_file`) with the user's file path, preserving the scan's soft hyphen prefix, CGI path, and include directive.
+
+---
+
 ### 2026/12/22 - v3.0#beta.18
 
 #### New Features
