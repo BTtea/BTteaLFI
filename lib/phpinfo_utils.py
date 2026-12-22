@@ -5,7 +5,7 @@
 
 import re
 import socket
-from lib.connection import SSL_CONTEXT
+from lib.connection import create_socket, SSL_CONTEXT
 from lib.target import ParsedURL
 
 
@@ -47,9 +47,10 @@ def fetch_phpinfo(config):
             f"\r\n"
         )
     try:
-        conn = socket.create_connection(
-            (parsed.domain, parsed.port),
-            timeout=config.timeout)
+        conn = create_socket(
+            parsed.domain, parsed.port,
+            timeout=config.timeout,
+            target_is_ssl=(parsed.protocol == 'https'))
         if parsed.protocol == 'https':
             conn = SSL_CONTEXT.wrap_socket(
                 conn, server_hostname=parsed.domain)

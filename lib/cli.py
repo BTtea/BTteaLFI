@@ -45,10 +45,27 @@ def parse_args(argv, version):
     g_request.add_argument('--random-agent', default=False, action='store_true',
                            help='Use randomly selected HTTP User-Agent header value')
     g_request.add_argument('--tamper', default='', type=str, help='tamper file')
-    g_request.add_argument('--timeout', type=int, metavar='Number', default=5,
-                           help='Time to wait for the web page response, default is 5 seconds')
-    g_request.add_argument('--retries', type=int, metavar='Number', default=3,
-                           help='Number of retries on connection failure, default is 3')
+    g_request.add_argument('--timeout', type=int, metavar='Number', default=None,
+                           help='Time to wait for the web page response, default is 5 seconds (30 when using proxy)')
+    g_request.add_argument('--retries', type=int, metavar='Number', default=5,
+                           help='Number of retries on connection failure, default is 5')
+    g_request.add_argument('--proxy', type=str, default='',
+                           help='Use a proxy (e.g. --proxy "http://127.0.0.1:8080" '
+                                'or --proxy "socks5://127.0.0.1:9050")')
+    g_request.add_argument('--proxy-cred', type=str, default='',
+                           help='Proxy authentication credentials (username:password)')
+    g_request.add_argument('--proxy-file', type=str, default='',
+                           help='Load proxy list from file for round-robin rotation')
+    g_request.add_argument('--tor', default=False, action='store_true',
+                           help='Use Tor anonymity network '
+                                '(default: SOCKS5 127.0.0.1:9050)')
+    g_request.add_argument('--tor-port', type=int, default=9050,
+                           help='Set Tor proxy port (default: 9050)')
+    g_request.add_argument('--tor-type', type=str, default='SOCKS5',
+                           choices=['SOCKS4', 'SOCKS5', 'HTTP'],
+                           help='Set Tor proxy type (default: SOCKS5)')
+    g_request.add_argument('--check-tor', default=False, action='store_true',
+                           help='Check that Tor is used properly')
 
     # Testing
     g_test = parser.add_argument_group('Testing')
@@ -66,6 +83,9 @@ def parse_args(argv, version):
                              "(e.g. --suffix-ext .php)")
     g_test.add_argument('--rc-count', type=int, default=500,
                         help='Max race condition attempts for RC/SUP techniques. Default: 500')
+    g_test.add_argument('--tmp-dir', type=str, default='',
+                        help='Custom temp directory for RC/SUP webshell placement '
+                             '(e.g. --tmp-dir /tmp or --tmp-dir C:/xampp/tmp)')
     g_test.add_argument('--level', type=int, choices=[1, 2, 3], default=1,
                         help='File type detection level. Default: 1')
     g_test.add_argument('--backend-app', type=str,

@@ -1,7 +1,7 @@
 本專案採用 GNU 通用公共授權 v2.0 (GPLv2) 授權。
 詳情請參閱"LICENSE.txt"文件。
 
-當前版本為 `v3.0#beta.17`，有關更新日誌，請參閱 `ChangeLog.md`。
+當前版本為 `v3.0#beta.18`，有關更新日誌，請參閱 `ChangeLog.md`。
 
 <div align="center">
 
@@ -28,7 +28,7 @@ bttealfi 是一款開源滲透測試工具，可自動偵測並利用LFI漏洞�
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.17
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.18
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -54,8 +54,16 @@ Request:
                         headers
   --random-agent        Use randomly selected HTTP User-Agent header value
   --tamper TAMPER       tamper file
-  --timeout Number      Time to wait for the web page response, default is 5 seconds
-  --retries Number      Number of retries on connection failure, default is 3
+  --timeout Number      等待網頁回應的秒數，預設 5 秒（使用代理時自動提高至 30 秒）
+  --retries Number      連線失敗重試次數，預設 5
+  --proxy PROXY         使用代理（例如 --proxy "http://127.0.0.1:8080"
+                        或 --proxy "socks5://127.0.0.1:9050"）
+  --proxy-cred CRED     代理認證（username:password）
+  --proxy-file FILE     從檔案載入代理清單（輪替使用）
+  --tor                 透過 Tor 匿名網路（預設 SOCKS5 127.0.0.1:9050）
+  --tor-port PORT       設定 Tor 代理埠（預設 9050）
+  --tor-type TYPE       設定 Tor 代理類型：SOCKS4、SOCKS5、HTTP（預設 SOCKS5）
+  --check-tor           確認 Tor 是否正常運作
 
 Testing:
   --prefix PREFIX       Specify prefix
@@ -70,6 +78,8 @@ Testing:
                         include() 自動附加的副檔名（例如 --suffix-ext .php）
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
                         Default: 500
+  --tmp-dir DIR         自訂 RC/SUP webshell 暫存目錄
+                        （例如 --tmp-dir /tmp 或 --tmp-dir C:/xampp/tmp）
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
@@ -246,6 +256,30 @@ Miscellaneous:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --os-shell --direct-pwn --batch`
 
+* 透過代理傳輸流量（HTTP/SOCKS4/SOCKS5，相容 Burp Suite）
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --proxy "http://127.0.0.1:8080" --batch`
+
+  使用代理認證：
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --proxy "http://proxy:8080" --proxy-cred "user:pass" --batch`
+
+  從檔案載入代理清單（輪替使用）：
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --proxy-file proxies.txt --batch`
+
+* 透過 Tor 匿名網路傳輸流量
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --tor --check-tor --batch`
+
+  自訂 Tor 埠號與代理類型：
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --tor --tor-port 9150 --tor-type SOCKS5 --batch`
+
+* 指定 RC/SUP webshell 暫存目錄
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --tmp-dir /tmp --batch`
+
 # 一些演示截圖
 #### 使用除錯參數
 ![](data/img/debug.png)
@@ -287,8 +321,8 @@ sqlmap 真的是一個完美且優秀的工具，使我在透上工作變化的�
 * ~~將 `os_shell.py` 拆分為模組化 `lib/os_shell/` 套件~~ ✅ v3.0#beta.17
 * ~~建立連線抽象層（`lib/connection.py`）以支援未來代理/Tor 功能~~ ✅ v3.0#beta.17
 * ~~多函數 RCE 備援（`disable_functions` 繞過）~~ ✅ v3.0#beta.16
-* 新增代理支援（`--proxy`、`--proxy-cred`、`--proxy-file`）
-* 新增 Tor 支援（`--tor`、`--tor-port`、`--tor-type`、`--check-tor`）
+* ~~新增代理支援（`--proxy`、`--proxy-cred`、`--proxy-file`）~~ ✅ v3.0#beta.18
+* ~~新增 Tor 支援（`--tor`、`--tor-port`、`--tor-type`、`--check-tor`）~~ ✅ v3.0#beta.18
 
 
 # 致謝

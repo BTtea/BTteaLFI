@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from lib.logger import Logger
 from lib.target import InjectionTarget
+from lib.connection import ProxyConfig, set_proxy, check_tor
 
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,7 +15,7 @@ _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.17'
+    VERSION = '3.0#beta.18'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -44,7 +45,6 @@ class ScanConfig:
             merged.update(self.headers)
             self.headers = merged
         self.random_agent = args.random_agent
-        self.timeout = args.timeout
         self.retries = args.retries
 
         # Tamper
@@ -90,6 +90,7 @@ class ScanConfig:
         self.techniques = self._resolve_techniques(
             args.technique, args.skip_technique)
         self.race_count = args.rc_count
+        self.tmp_dir = args.tmp_dir.rstrip('/\\') if args.tmp_dir else ''
         self.found_move = args.path_depth if args.path_depth else 0
         self.found_absolute = False
 
@@ -109,6 +110,15 @@ class ScanConfig:
         self.flush_current_session = args.flush_current_session
         self.fresh_queries = args.fresh_queries
 
+        # Proxy / Tor
+        if args.timeout is not None:
+            self.timeout = args.timeout
+        elif args.proxy or args.proxy_file or args.tor:
+            self.timeout = 30
+        else:
+            self.timeout = 5
+        self._setup_proxy(args)
+
         # Parameter selection
         self.specify_params = [p for p in args.p.split(',') if p]
         self.skip_params = [p for p in args.skip.split(',') if p]
@@ -126,6 +136,77 @@ class ScanConfig:
                 self.logger.warning(
                     f"Defining the {forbidden} header manually is not allowed; it will be set automatically.")
                 del self.headers[forbidden]
+
+    def _setup_proxy(self, args):
+        username, password = '', ''
+        if args.proxy_cred:
+            if ':' not in args.proxy_cred:
+                self.logger.error(
+                    "--proxy-cred format must be username:password")
+                raise SystemExit(1)
+            username, password = args.proxy_cred.split(':', 1)
+
+        if args.tor:
+            if args.proxy or args.proxy_file:
+                self.logger.error(
+                    "--tor is incompatible with --proxy / --proxy-file")
+                raise SystemExit(1)
+            scheme = args.tor_type.lower()
+            proxy_url = f"{scheme}://127.0.0.1:{args.tor_port}"
+            self.logger.info(
+                f"setting Tor proxy: {proxy_url}")
+            try:
+                proxy_cfg = ProxyConfig(proxy_url)
+                set_proxy(proxy_cfg)
+            except ValueError as e:
+                self.logger.critical(str(e))
+                raise SystemExit(1)
+            if args.check_tor:
+                self.logger.info(
+                    "checking Tor connection...")
+                try:
+                    if check_tor(timeout=self.timeout):
+                        self.logger.info(
+                            "Tor is properly being used", bold=True)
+                    else:
+                        self.logger.critical(
+                            "it appears that Tor is not properly set. "
+                            "Try using --tor-type and/or --tor-port")
+                        raise SystemExit(1)
+                except Exception as e:
+                    self.logger.critical(
+                        f"unable to connect via Tor: {e}. "
+                        "Please make sure that you have Tor installed "
+                        "and running")
+                    raise SystemExit(1)
+        elif args.proxy_file:
+            try:
+                proxy_cfg = ProxyConfig.from_file(
+                    args.proxy_file, username, password)
+                set_proxy(proxy_cfg)
+                total = len(proxy_cfg._proxy_list)
+                self.logger.info(
+                    f"loaded {total} proxies from "
+                    f"'{args.proxy_file}' (round-robin)")
+            except (ValueError, FileNotFoundError) as e:
+                self.logger.critical(str(e))
+                raise SystemExit(1)
+        elif args.proxy:
+            try:
+                proxy_cfg = ProxyConfig(
+                    args.proxy, username, password)
+                set_proxy(proxy_cfg)
+                self.logger.info(
+                    f"using proxy: {args.proxy}")
+            except ValueError as e:
+                self.logger.critical(str(e))
+                raise SystemExit(1)
+
+        if (args.proxy or args.proxy_file or args.tor) \
+                and args.timeout is None:
+            self.logger.debug(
+                "proxy detected, automatically increasing "
+                f"timeout to {self.timeout} seconds")
 
     def _apply_request_file(self, args):
         """Parse a raw HTTP request file and fill in unset args."""

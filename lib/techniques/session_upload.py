@@ -9,7 +9,7 @@ import threading
 import time
 from lib.techniques.base import BaseTechnique, Finding
 from lib.target import ParsedURL
-from lib.connection import SSL_CONTEXT
+from lib.connection import create_socket, SSL_CONTEXT
 from lib.phpinfo_utils import fetch_phpinfo, extract_phpinfo_value
 from lib.logger import random_string
 
@@ -93,13 +93,20 @@ class SessionUploadTechnique(BaseTechnique):
                 self._read_phpinfo_settings())
 
         # Build list of session directories to try
-        if session_path:
+        if self.config.tmp_dir:
+            session_dirs = [self.config.tmp_dir]
+        elif session_path:
             session_dirs = [session_path]
         else:
             session_dirs = self._get_session_dirs()
 
         for s_dir in session_dirs:
-            dir_msg = f"trying session directory: {s_dir}"
+            if self.config.found_move and not self.config.found_absolute:
+                rel = re.sub(r'^[A-Za-z]:[\\/]', '', s_dir).lstrip('/')
+                display_dir = '../' * self.config.found_move + rel
+            else:
+                display_dir = s_dir
+            dir_msg = f"trying session directory: {display_dir}"
             if self._should_skip(dir_msg):
                 continue
             self.logger.info(dir_msg)
@@ -132,6 +139,8 @@ class SessionUploadTechnique(BaseTechnique):
 
         session_path = self._extract_phpinfo_value(
             resp, 'session.save_path')
+        if session_path:
+            session_path = session_path.replace('\\', '/')
 
         cleanup = self._extract_phpinfo_value(
             resp, 'session.upload_progress.cleanup')
@@ -290,9 +299,10 @@ class SessionUploadTechnique(BaseTechnique):
         )
 
         try:
-            conn = socket.create_connection(
-                (target.domain, target.port),
-                timeout=cfg.timeout)
+            conn = create_socket(
+                target.domain, target.port,
+                timeout=cfg.timeout,
+                target_is_ssl=(target.protocol == 'https'))
             if target.protocol == 'https':
                 conn = SSL_CONTEXT.wrap_socket(
                     conn, server_hostname=target.domain)
@@ -345,9 +355,10 @@ class SessionUploadTechnique(BaseTechnique):
 
         def upload_worker():
             try:
-                conn = socket.create_connection(
-                    (target.domain, target.port),
-                    timeout=self.config.timeout + 10)
+                conn = create_socket(
+                    target.domain, target.port,
+                    timeout=self.config.timeout + 10,
+                    target_is_ssl=(target.protocol == 'https'))
                 conn.setsockopt(socket.IPPROTO_TCP,
                                 socket.TCP_NODELAY, 1)
                 try:
@@ -459,8 +470,9 @@ class SessionUploadTechnique(BaseTechnique):
         """Measure TCP round-trip time to the target."""
         try:
             start = time.monotonic()
-            conn = socket.create_connection(
-                (target.domain, target.port), timeout=5)
+            conn = create_socket(
+                target.domain, target.port, timeout=5,
+                target_is_ssl=(target.protocol == 'https'))
             rtt = time.monotonic() - start
             conn.close()
             return rtt

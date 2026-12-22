@@ -1,7 +1,7 @@
 This project is licensed under the GNU General Public License v2.0 (GPLv2).
 See the 'LICENSE.txt' file for details.
 
-Current version: `v3.0#beta.17`, For the changelog, please see `ChangeLog.md`.
+Current version: `v3.0#beta.18`, For the changelog, please see `ChangeLog.md`.
 
 <div align="center">
 
@@ -28,7 +28,7 @@ Only supports Python 3.x versions
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.17
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.18
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 
@@ -54,8 +54,16 @@ Request:
                         headers
   --random-agent        Use randomly selected HTTP User-Agent header value
   --tamper TAMPER       tamper file
-  --timeout Number      Time to wait for the web page response, default is 5 seconds
-  --retries Number      Number of retries on connection failure, default is 3
+  --timeout Number      Time to wait for the web page response, default is 5 seconds (30 when using proxy)
+  --retries Number      Number of retries on connection failure, default is 5
+  --proxy PROXY         Use a proxy (e.g. --proxy "http://127.0.0.1:8080"
+                        or --proxy "socks5://127.0.0.1:9050")
+  --proxy-cred CRED     Proxy authentication credentials (username:password)
+  --proxy-file FILE     Load proxy list from file for round-robin rotation
+  --tor                 Use Tor anonymity network (default: SOCKS5 127.0.0.1:9050)
+  --tor-port PORT       Set Tor proxy port (default: 9050)
+  --tor-type TYPE       Set Tor proxy type: SOCKS4, SOCKS5, HTTP (default: SOCKS5)
+  --check-tor           Check that Tor is used properly
 
 Testing:
   --prefix PREFIX       Specify prefix
@@ -70,6 +78,8 @@ Testing:
                         Forced file extension appended by include() (e.g. --suffix-ext .php)
   --rc-count NUMBER     Max race condition attempts for RC/SUP techniques.
                         Default: 500
+  --tmp-dir DIR         Custom temp directory for RC/SUP webshell placement
+                        (e.g. --tmp-dir /tmp or --tmp-dir C:/xampp/tmp)
   --level {1,2,3}       File type detection level. Default: 1
   --backend-app {all,php,aspx,jsp}
                         Web backend technology (php, aspx, jsp). Default: all.
@@ -247,6 +257,30 @@ Miscellaneous:
 
   `python bttealfi.py -u "http://target/vuln.php?page=*" --os-shell --direct-pwn --batch`
 
+* Route traffic through a proxy (HTTP/SOCKS4/SOCKS5, compatible with Burp Suite)
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --proxy "http://127.0.0.1:8080" --batch`
+
+  With proxy authentication:
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --proxy "http://proxy:8080" --proxy-cred "user:pass" --batch`
+
+  Round-robin rotation from a proxy list file:
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --proxy-file proxies.txt --batch`
+
+* Route traffic through the Tor anonymity network
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --tor --check-tor --batch`
+
+  Custom Tor port and proxy type:
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --tor --tor-port 9150 --tor-type SOCKS5 --batch`
+
+* Specify a custom temp directory for RC/SUP webshell placement
+
+  `python bttealfi.py -u "http://target/vuln.php?page=*" --phpinfo http://target/info.php --technique RC --tmp-dir /tmp --batch`
+
 # Some demo screenshots
 #### Using debug parameters
 ![](data/img/debug.png)
@@ -287,8 +321,8 @@ Since 2026/12/08, Claude Opus 4.6 has been assisting with maintenance, and the p
 * ~~Split `os_shell.py` into modular `lib/os_shell/` package~~ ✅ v3.0#beta.17
 * ~~Create connection abstraction (`lib/connection.py`) for future proxy/Tor support~~ ✅ v3.0#beta.17
 * ~~Multi-function RCE fallback (`disable_functions` bypass)~~ ✅ v3.0#beta.16
-* Add proxy support (`--proxy`, `--proxy-cred`, `--proxy-file`)
-* Add Tor support (`--tor`, `--tor-port`, `--tor-type`, `--check-tor`)
+* ~~Add proxy support (`--proxy`, `--proxy-cred`, `--proxy-file`)~~ ✅ v3.0#beta.18
+* ~~Add Tor support (`--tor`, `--tor-port`, `--tor-type`, `--check-tor`)~~ ✅ v3.0#beta.18
 
 
 # Acknowledgements

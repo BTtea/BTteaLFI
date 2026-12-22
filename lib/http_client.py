@@ -5,7 +5,7 @@
 
 import os
 from random import choice
-from lib.connection import create_connection, SSL_CONTEXT
+from lib.connection import create_connection, SSL_CONTEXT, rotate_proxy
 from lib.logger import ask_question
 
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,6 +104,7 @@ class HTTPClient:
                     continue
                 return 'Q'
             except Exception:
+                rotate_proxy()
                 if not silent:
                     logger.critical('connection timed out to the target URL. bttealfi is going to retry the request')
 
@@ -113,6 +114,13 @@ class HTTPClient:
                 "if the problem persists please check that the provided target URL is reachable. "
                 "In case that it is, you can try to rerun with switch '--random-agent' "
                 "and/or '--tamper option (e.g. --tamper dotslashobfuscate)'", bold=True)
+            r = ask_question(
+                "there seems to be a continuous problem with connection to the target. "
+                "Are you sure that you want to continue? [y/N] ",
+                ['Y', 'N'], 'N', batch=cfg.batch, answers=cfg.answers)
+            if r == 'N':
+                logger.critical("can't establish connection")
+                raise SystemExit(1)
         return ''
 
     def _build_request(self, url_override=None, post_override=None,

@@ -1,3 +1,41 @@
+### 2026/12/22 - v3.0#beta.18
+
+#### New Features
+* **Network proxy support (`--proxy`, `--proxy-cred`, `--proxy-file`)**: route all outgoing traffic through HTTP, SOCKS4 or SOCKS5 proxies. Supports proxy authentication (username:password) and round-robin rotation from a proxy list file. All request paths are covered — scan requests, lfi-shell, os-shell race conditions, session uploads and phpinfo races all go through the configured proxy.
+
+* **Tor anonymity network support (`--tor`, `--tor-port`, `--tor-type`, `--check-tor`)**: automatically route traffic through the Tor network (default: SOCKS5 on 127.0.0.1:9050). `--check-tor` verifies the Tor connection is working via check.torproject.org. Supports SOCKS4, SOCKS5 and HTTP proxy types for Tor.
+
+* **Custom temp directory (`--tmp-dir`)**: override the temp directory used by race condition (RC) and session upload (SUP) techniques for webshell placement (e.g. `--tmp-dir /tmp` or `--tmp-dir C:/xampp/tmp`).
+
+* **Connection failure prompt**: after all retry attempts are exhausted, the tool now asks: "there seems to be a continuous problem with connection to the target. Are you sure that you want to continue? [y/N]". Defaults to N in `--batch` mode.
+
+#### Changes
+* **Default retry count changed from 3 to 5**: `--retries` now defaults to 5 for better resilience against transient connection issues.
+
+* **Auto-increase timeout to 30 seconds when using proxy**: when `--proxy`, `--proxy-file` or `--tor` is specified and `--timeout` is not explicitly set, the default timeout is automatically increased from 5 to 30 seconds to accommodate proxy latency and tools like Burp Suite Intercept.
+
+#### Bug Fixes
+* **Fixed phpinfo race condition failing on low-latency networks**: increased `HEADER_PADDING` from 4000 to 8000 to ensure the phpinfo response (~314KB) exceeds the Linux kernel's default TCP send buffer (~208KB). With the smaller padding (~198KB response), PHP could write the entire output into the kernel buffer and exit immediately, cleaning up the temp file before any LFI request could reach it. The larger padding forces the server to block while sending, keeping PHP alive and the temp file on disk.
+
+* **Fixed phpinfo os-shell using 6 `../` instead of 3**: `_detect_tmp_dir()` extracted the directory from the finding payload including the `../` prefix (e.g. `../../../tmp` instead of `/tmp`), causing `_lfi_path()` to add another 3 `../` on top, resulting in 6 total. Fixed to strip the traversal prefix and return an absolute path.
+
+* **Fixed RC Windows finding payload showing absolute path instead of relative path**: when relative path (RP) was detected but not absolute path (AP), the race condition's Windows scan stored the raw absolute path (e.g. `C:/xampp/tmp/phpXXXX.tmp`) as the finding payload instead of converting it to relative form (e.g. `../../xampp/tmp/phpXXXX.tmp`).
+
+* **Fixed RC/SUP INFO messages always showing absolute path**: the "trying temp directory" and "trying session directory" INFO messages always displayed the absolute path from phpinfo, even when only relative path traversal was detected. Now follows the AP/RP detection result for consistent display.
+
+* **Fixed slash direction inconsistency between RC and SUP**: RC displayed forward slashes (`C:/xampp/tmp`) while SUP displayed backslashes (`C:\xampp\tmp`) for the same path. SUP now normalizes backslashes from phpinfo's `session.save_path` to forward slashes.
+
+* **Fixed `--tmp-dir` not working in SUP scanning phase**: `--tmp-dir` was only applied in the os-shell phase but not in the session upload progress scanning phase. Now `config.tmp_dir` takes priority over phpinfo-detected and default session directories during scanning.
+
+* **Fixed HTTP proxy timeout with Burp Suite**: `_http_connect()` used the CONNECT method for all HTTP proxy targets. Burp Suite responds to CONNECT by initiating a TLS handshake, but plain HTTP targets send no TLS ClientHello — both sides hang until timeout. Added `_ProxyRelay` transparent wrapper class and `target_is_ssl` parameter: HTTP proxy + HTTP target now uses relay mode (full URL in request line, e.g. `GET http://host/path`), while HTTP proxy + HTTPS target uses CONNECT tunnel as before.
+
+#### Internal
+* **Pure Python SOCKS4/SOCKS5/HTTP proxy implementation**: implemented in `lib/connection.py` with no external dependencies (no PySocks or requests). Supports SOCKS4, SOCKS5 (CONNECT tunnel), and HTTP proxy (CONNECT tunnel for HTTPS, relay mode for HTTP). Uses `create_socket()` as the single entry point for all proxy-aware TCP connections across the entire codebase.
+
+* **`_ProxyRelay` transparent socket wrapper**: for HTTP proxy relay mode, intercepts `sendall()`/`send()` to rewrite the HTTP request line from relative (`GET /path`) to absolute (`GET http://host:port/path`) and inject `Proxy-Authorization` header when credentials are configured. All other socket methods are delegated transparently via `__getattr__`.
+
+---
+
 ### 2026/12/17 - v3.0#beta.17
 
 #### Refactoring
