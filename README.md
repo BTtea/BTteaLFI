@@ -305,6 +305,14 @@ When an exploitable vulnerability is detected, `--os-shell` attempts the followi
 Supports `disable_functions` bypass: when `system()` is disabled, automatically tries `passthru()`, `exec()`, `shell_exec()`, `popen()`, `proc_open()` and other alternative functions.
 
 
+## Notes
+
+sqlmap is truly a perfect and outstanding tool that makes my penetration testing work convenient and fast. However, there wasn't a fully automated tool for LFI that I found really practical. I also grew tired of having to redesign exploitation scripts every time I discovered an LFI vulnerability. Therefore, I developed this project based on my own experience and by referencing sqlmap's operational mechanisms. Every time I complete a feature, I increasingly appreciate how truly powerful and outstanding sqlmap is.
+
+~~That said, this project has not fully met my expectations. There are many advanced features I want to implement but haven't yet, mostly due to my limited programming experience, which makes maintaining the code difficult. In fact, I was preparing for a fourth refactoring of this project 😉~~
+
+Since 2026/12/08, Claude Opus 4.6 has been assisting with maintenance, and the project's maintenance and development have made tremendous progress.
+
 ## Acknowledgments
 
 - [onefiresticks](https://github.com/onefiresticks) — Code architecture design guidance

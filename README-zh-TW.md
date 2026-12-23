@@ -305,6 +305,14 @@ python bttealfi.py -u "http://target/vuln.php?page=" --fresh-queries --batch
 支援 `disable_functions` 繞過：當 `system()` 被禁用時，自動嘗試 `passthru()`、`exec()`、`shell_exec()`、`popen()`、`proc_open()` 等替代函數。
 
 
+## 心得筆記
+
+sqlmap 真的是一個完美且優秀的工具，使我在滲透測試工作變得便利且快速，然而卻沒有一個針對 LFI 的自動化工具真正讓我覺得好用，並且我也厭倦了每次發現 LFI 的弱點都需要重新設計利用腳本，因此，我根據自身經驗並參考 sqlmap 的運行機制開發了這個專案，每完成一個功能就越來越覺得 sqlmap 是一個真正厲害且優秀的工具。
+
+~~然而，此專案並非我預期的結果，有很多我想實現但尚未實現的進階功能（皆因自身程式設計經驗不足所導致後期程式碼難以維護），事實上，我正準備進行第四次重構😉~~
+
+已於 2026/12/08 使用 Claude Opus 4.6 協助維護，專案的維護與開發取得巨大的進展。
+
 ## 致謝
 
 - [onefiresticks](https://github.com/onefiresticks) — 程式碼架構設計指導
