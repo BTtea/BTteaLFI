@@ -1,5 +1,5 @@
 # BTteaLFI
-# Copyright (C) 2024-2025 BTtea
+# Copyright (C) 2024-2027 BTtea
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
@@ -101,6 +101,28 @@ def parse_args(argv, version):
                              'execution mode (CVE-2024-2961)')
     g_test.add_argument('--lfi-shell', default=False, action='store_true',
                         help='Prompt for an interactive LFI shell')
+
+    # Log Poisoning
+    g_poison = parser.add_argument_group('Log Poisoning')
+    g_poison.add_argument('--poison-service', type=str, default='',
+                          choices=['', 'apache', 'nginx', 'iis', 'litespeed',
+                                   'lighttpd', 'ssh', 'ftp', 'mail', 'smb', 'all'],
+                          help='Specify log poisoning target service for os-shell '
+                               '(apache, nginx, iis, litespeed, lighttpd, '
+                               'ssh, ftp, mail, smb, all)')
+    g_poison.add_argument('--log-path', type=str, default='',
+                          help='Custom log file path (requires --poison-service)')
+    g_poison.add_argument('--ssh-port', type=int, default=22,
+                          help='SSH service port for auth log poisoning (default: 22)')
+    g_poison.add_argument('--ftp-port', type=int, default=21,
+                          help='FTP service port for log poisoning (default: 21)')
+    g_poison.add_argument('--smtp-port', type=int, default=25,
+                          help='SMTP service port for mail log poisoning (default: 25)')
+    g_poison.add_argument('--smb-port', type=int, default=445,
+                          help='SMB service port for log poisoning (default: 445)')
+    g_poison.add_argument('--fd-range', type=str, metavar='MIN-MAX', default='0-15',
+                          help='/proc/self/fd brute-force range (default: 0-15)')
+
     g_test.add_argument('--move', type=int, metavar='Number', default=8,
                         help='Number of path traversal levels, default is 8')
     g_test.add_argument('--path-depth', type=int, metavar='Number', default=0,

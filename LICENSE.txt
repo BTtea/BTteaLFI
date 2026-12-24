@@ -1,5 +1,5 @@
 BTteaLFI
-Copyright (C) 2024-2025 BTtea
+Copyright (C) 2024-2027 BTtea
 
 Some of the code originates from sqlmap (Copyright (c) 2006-2025 sqlmap developers).
 This code is used under its original license and coexists with the GPLv2 license of this project.

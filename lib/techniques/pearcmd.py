@@ -1,5 +1,5 @@
 # BTteaLFI
-# Copyright (C) 2024-2025 BTtea
+# Copyright (C) 2024-2027 BTtea
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
@@ -187,11 +187,37 @@ class PearcmdTechnique(BaseTechnique):
         """
         paths = self._get_pearcmd_paths()
         move = self.config.move
-        start_depth = 0 if self.config.found_absolute else self.config.found_move
+        start_depth = (0 if self.config.found_absolute
+                       else self.config.found_move)
 
         ext = self.config.suffix_ext
 
+        # Group depths: 0 = absolute path (AP), >0 = relative path (RP)
+        ap_logged = False
+        rp_logged = False
+        rp_start = None
+
         for depth in range(start_depth, move + 1):
+            if depth == 0:
+                msg = ("testing pearcmd/peclcmd.php via "
+                       "absolute path probing")
+                if self._should_skip(msg):
+                    continue
+                if not ap_logged:
+                    self.logger.info(msg)
+                    ap_logged = True
+            else:
+                if rp_start is None:
+                    rp_start = depth
+                msg = ("testing pearcmd/peclcmd.php via "
+                       f"relative path probing "
+                       f"(depth {rp_start}-{move})")
+                if self._should_skip(msg):
+                    break
+                if not rp_logged:
+                    self.logger.info(msg)
+                    rp_logged = True
+
             for path in paths:
                 if depth:
                     rel = _DRIVE_RE.sub('', path).lstrip('/')
@@ -200,10 +226,12 @@ class PearcmdTechnique(BaseTechnique):
                     probe_path = path
                 if ext and probe_path.endswith(ext):
                     probe_path = probe_path[:-len(ext)]
+                cmd_name = ('peclcmd.php' if 'peclcmd' in path
+                            else 'pearcmd.php')
                 depth_info = f" (depth {depth})" if depth else ''
-                cmd_name = 'peclcmd.php' if 'peclcmd' in path else 'pearcmd.php'
-                self.logger.info(
-                    f"testing {cmd_name} at '{probe_path}'{depth_info}")
+                self.logger.debug(
+                    f"trying {cmd_name} at '{probe_path}'"
+                    f"{depth_info}")
 
                 found = self._probe_pearcmd(
                     probe_path, parts, injection_index, http_method)

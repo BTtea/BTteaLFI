@@ -1,3 +1,34 @@
+### 2026/12/24 - v3.0#beta.20
+
+#### New Features
+* **Log poisoning os-shell for file-inclusion techniques (AP/RP/ST)**: when only file-inclusion techniques (absolute path, relative path, path truncation) are detected and no direct RCE technique is available, the os-shell now automatically attempts log poisoning as a fallback. Injects PHP code into server log files via crafted HTTP requests, then includes the poisoned log via LFI to achieve remote code execution. Supports multiple poisoning vectors in prioritized phases:
+  - **Phase 1 — Web server access/error logs**: Apache, Nginx, IIS, LiteSpeed, Lighttpd. Auto-detects the web server from HTTP response headers and tries its logs first. Covers both Linux and Windows log paths (e.g. `/var/log/apache2/access.log`, `C:/xampp/apache/logs/access.log`). IIS log paths include date-based rotation (`u_exYYMMDD.log`).
+  - **Phase 2 — PHP error log / session poisoning**: tries `php_errors.log` and PHP session files (`sess_{SESSID}`).
+  - **Phase 3 — `/proc/self/environ` and `/proc/self/fd`**: Linux-only. Brute-forces file descriptors in configurable range (`--fd-range`, default 0-15).
+  - **Phase 4 — System service logs**: SSH auth log, FTP log, mail log, Samba log. Each service's port is tested for reachability before attempting poisoning. Configurable via `--ssh-port`, `--ftp-port`, `--smtp-port`, `--smb-port`.
+
+  New CLI parameters:
+  - `--poison-service` — target a specific service (apache, nginx, iis, litespeed, lighttpd, ssh, ftp, mail, smb, all)
+  - `--log-path` — custom log file path (requires `--poison-service`)
+  - `--ssh-port`, `--ftp-port`, `--smtp-port`, `--smb-port` — service port overrides
+  - `--fd-range` — `/proc/self/fd` brute-force range (default: 0-15)
+
+#### Refactoring
+* **Converted all os-shell handlers to eval stub pattern**: all RCE handlers now use `<?php eval($_POST[N]);?>` (N = 6-digit random integer) instead of inline PHP code. The eval stub separates the injection vector from the execution payload — the stub is injected once, and all subsequent commands are sent via POST with two randomly-keyed parameters: one carrying `chr()`-encoded PHP execution code, the other carrying the hex-encoded shell command via `hex2bin()`. This eliminates all single and double quotes from PHP payloads using `chr()` encoding, making payloads immune to quote filtering/escaping.
+
+* **Pearcmd config-create uses `<?=` short echo tag for URL payloads**: since the eval stub goes directly into the URL query string for pearcmd config-create, `<?php eval(...)?>` causes Apache 400 Bad Request due to the space between `<?php` and `eval`. Only pearcmd config-create now uses `<?=eval(...)?>` (no space needed); all other handlers retain the standard `<?php eval(...)?>` tag for maximum compatibility.
+
+#### Bug Fixes
+* **Fixed log poisoning baseline detection false positives/negatives**: PHP `include()` echoes the requested path multiple times in error messages (e.g. twice: once in `include(PATH)` and once in `Failed opening 'PATH'`). The baseline calibration assumed echo_factor=1, causing incorrect body size calculations. Now auto-detects the echo factor via `round(len_diff / path_diff)` and uses it for both baseline and per-file content size calculations. When echo_factor cannot be determined, baseline check is skipped entirely (set to -1) instead of using an incorrect value.
+
+* **Fixed path truncation (ST) slash count not applied in os-shell**: `_lfi_path()` only handled relative path traversal (`../`) but not path truncation. ST findings store `move=0` and encode the slash count in `technique_type` (e.g. `path truncation (256 slashes)`). Added path truncation detection in `_lfi_path()` by checking `finding.technique_type.startswith('path truncation')`, extracting the slash count via regex, and applying `_pad_st_path()`.
+
+* **Fixed debug/info messages showing absolute path instead of LFI path**: `_try_single_path()` in log poisoning and the success message both displayed the original absolute path (e.g. `C:/xampp/apache/logs/access.log`) even when using relative path traversal. Now shows the actual LFI path (e.g. `../../xampp/apache/logs/access.log`).
+
+* **Simplified pearcmd/peclcmd path probing log output**: previously logged every individual path probe as a separate `[INFO]` message (60+ lines for Windows targets). Now displays one summary line per probing phase: "testing pearcmd/peclcmd.php via absolute path probing" for AP and "testing pearcmd/peclcmd.php via relative path probing (depth N-M)" for RP. Individual path probes are logged at `[DEBUG]` level. `--test-skip` uses the summary message for filtering.
+
+---
+
 ### 2026/12/22 - v3.0#beta.19
 
 #### Bug Fixes

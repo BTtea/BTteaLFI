@@ -1,7 +1,7 @@
 
 This project is licensed under the [GNU General Public License v2.0 (GPLv2)](LICENSE.txt).
 
-Current version: `v3.0#beta.19`. For the changelog, please see ChangeLog.md.
+Current version: `v3.0#beta.20`. For the changelog, please see [ChangeLog.md](ChangeLog.md).
 
 ## Disclaimer
 
@@ -18,7 +18,7 @@ This tool is intended for authorized security testing and research purposes only
 
 [![Python 3.x](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)
 [![License: GPLv2](https://img.shields.io/badge/license-GPLv2-red.svg)](LICENSE.txt)
-[![Version](https://img.shields.io/badge/version-v3.0%23beta.19-green.svg)](ChangeLog.md)
+[![Version](https://img.shields.io/badge/version-v3.0%23beta.20-green.svg)](ChangeLog.md)
 
 **English** | [繁體中文](README-zh-TW.md)
 
@@ -109,7 +109,7 @@ python bttealfi.py -u "http://target/vuln.php?page=" --lfi-shell --batch
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.19
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.20
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 

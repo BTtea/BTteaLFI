@@ -1,7 +1,7 @@
 
 本專案採用 [GNU General Public License v2.0 (GPLv2)](LICENSE.txt) 授權。
 
-目前版本：`v3.0#beta.19`，有關變更日誌，請參閱ChangeLog.md。
+目前版本：`v3.0#beta.20`，有關變更日誌，請參閱 [ChangeLog.md](ChangeLog.md)。
 
 ## 免責聲明
 
@@ -18,7 +18,7 @@
 
 [![Python 3.x](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)
 [![License: GPLv2](https://img.shields.io/badge/license-GPLv2-red.svg)](LICENSE.txt)
-[![Version](https://img.shields.io/badge/version-v3.0%23beta.19-green.svg)](ChangeLog.md)
+[![Version](https://img.shields.io/badge/version-v3.0%23beta.20-green.svg)](ChangeLog.md)
 
 [English](README.md) | **繁體中文**
 
@@ -109,7 +109,7 @@ python bttealfi.py -u "http://target/vuln.php?page=" --lfi-shell --batch
 ```
 $ python bttealfi.py -h
 
-     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.19
+     / ┳┓┏┳┓     ┓ ┏┓┳  v3.0#beta.20
     /  ┣┫ ┃ ╋┏┓┏┓┃ ┣ ┃
  . /   ┻┛ ┻ ┗┗ ┗┻┗┛┻ ┻  https://github.com/BTtea/BTteaLFI
 

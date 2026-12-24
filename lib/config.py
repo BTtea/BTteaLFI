@@ -1,5 +1,5 @@
 # BTteaLFI
-# Copyright (C) 2024-2025 BTtea
+# Copyright (C) 2024-2027 BTtea
 #
 # This file is licensed under GPLv2. See LICENSE.txt for details.
 
@@ -15,7 +15,7 @@ _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class ScanConfig:
     """Immutable-ish scan configuration built from parsed CLI args."""
 
-    VERSION = '3.0#beta.19'
+    VERSION = '3.0#beta.20'
     GITHUB_URL = 'https://github.com/BTtea/BTteaLFI'
 
     def __init__(self, args):
@@ -99,6 +99,15 @@ class ScanConfig:
         self.web_root = args.web_root
         self.direct_pwn = args.direct_pwn
         self.lfi_shell = args.lfi_shell
+
+        # Log Poisoning
+        self.poison_service = args.poison_service
+        self.log_path = args.log_path
+        self.ssh_port = args.ssh_port
+        self.ftp_port = args.ftp_port
+        self.smtp_port = args.smtp_port
+        self.smb_port = args.smb_port
+        self.fd_range = self._parse_fd_range(args.fd_range)
         self.detect_prefix = args.detect_prefix
         self.detect_suffix = args.detect_suffix
         self.dump = args.dump
@@ -349,6 +358,29 @@ class ScanConfig:
             raise SystemExit(1)
         return (high, low)
 
+    def _parse_fd_range(self, fd_range_str):
+        """Parse --fd-range 'MIN-MAX' into (min, max) tuple."""
+        parts = fd_range_str.split('-')
+        if len(parts) != 2:
+            self.logger.error(
+                f"Invalid --fd-range format '{fd_range_str}'; "
+                f"expected MIN-MAX (e.g. 0-15).")
+            raise SystemExit(1)
+        try:
+            low = int(parts[0])
+            high = int(parts[1])
+        except ValueError:
+            self.logger.error(
+                f"Invalid --fd-range values '{fd_range_str}'; "
+                f"both must be integers.")
+            raise SystemExit(1)
+        if high < low:
+            self.logger.error(
+                f"Invalid --fd-range '{fd_range_str}'; "
+                f"MAX ({high}) must be >= MIN ({low}).")
+            raise SystemExit(1)
+        return (low, high)
+
     def _resolve_techniques(self, technique_str, skip_str=''):
         valid = {'AP', 'RP', 'PHP_F', 'ST', 'WRAP', 'RFI', 'SSRF', 'GOP', 'RC', 'SUP', 'PEAR', 'CGI'}
 
@@ -412,5 +444,9 @@ class ScanConfig:
 
         if self.move_explicitly_set and self.path_depth != 0:
             self.logger.error("'--move' and '--path-depth' cannot be used at the same time.")
+            raise SystemExit(1)
+
+        if self.log_path and not self.poison_service:
+            self.logger.error("'--log-path' requires '--poison-service' to know how to poison the file.")
             raise SystemExit(1)
 
